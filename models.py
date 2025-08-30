@@ -1,0 +1,159 @@
+from datetime import datetime, date
+from app import db
+from sqlalchemy import String, Text, Date, DateTime, Boolean, Integer, ForeignKey
+from sqlalchemy.orm import relationship
+
+class Member(db.Model):
+    """Model for club members (Pathfinders and leaders)"""
+    __tablename__ = 'members'
+    
+    id = db.Column(Integer, primary_key=True)
+    name = db.Column(String(100), nullable=False)
+    birth_date = db.Column(Date, nullable=False)
+    gender = db.Column(String(10), nullable=False)
+    address = db.Column(Text)
+    phone = db.Column(String(20))
+    email = db.Column(String(100))
+    parent_name = db.Column(String(100))
+    parent_phone = db.Column(String(20))
+    member_type = db.Column(String(20), nullable=False)  # 'pathfinder', 'leader', 'instructor'
+    active = db.Column(Boolean, default=True)
+    registration_date = db.Column(Date, default=date.today)
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    class_progress = relationship("ClassProgress", back_populates="member", cascade="all, delete-orphan", foreign_keys="ClassProgress.member_id")
+    specialty_progress = relationship("SpecialtyProgress", back_populates="member", cascade="all, delete-orphan", foreign_keys="SpecialtyProgress.member_id")
+    spiritual_activities = relationship("SpiritualActivity", back_populates="member", cascade="all, delete-orphan")
+    ceremony_candidates = relationship("CeremonyCandidate", back_populates="member", cascade="all, delete-orphan")
+
+class ProgressiveClass(db.Model):
+    """Model for progressive classes (Friend, Companion, etc.)"""
+    __tablename__ = 'progressive_classes'
+    
+    id = db.Column(Integer, primary_key=True)
+    name = db.Column(String(50), nullable=False, unique=True)
+    name_english = db.Column(String(50), nullable=False)
+    order = db.Column(Integer, nullable=False)  # Order of progression
+    age_min = db.Column(Integer)
+    age_max = db.Column(Integer)
+    description = db.Column(Text)
+    requirements = db.Column(Text)
+    active = db.Column(Boolean, default=True)
+    
+    # Relationships
+    class_progress = relationship("ClassProgress", back_populates="progressive_class")
+
+class ClassProgress(db.Model):
+    """Model for member's progress in progressive classes"""
+    __tablename__ = 'class_progress'
+    
+    id = db.Column(Integer, primary_key=True)
+    member_id = db.Column(Integer, ForeignKey('members.id'), nullable=False)
+    class_id = db.Column(Integer, ForeignKey('progressive_classes.id'), nullable=False)
+    status = db.Column(String(20), default='started')  # 'started', 'completed', 'invested'
+    start_date = db.Column(Date, default=date.today)
+    completion_date = db.Column(Date)
+    investiture_date = db.Column(Date)
+    instructor_id = db.Column(Integer, ForeignKey('members.id'))
+    notes = db.Column(Text)
+    
+    # Relationships
+    member = relationship("Member", back_populates="class_progress", foreign_keys=[member_id])
+    progressive_class = relationship("ProgressiveClass", back_populates="class_progress")
+    instructor = relationship("Member", foreign_keys=[instructor_id])
+
+class SpecialtyCategory(db.Model):
+    """Model for specialty categories"""
+    __tablename__ = 'specialty_categories'
+    
+    id = db.Column(Integer, primary_key=True)
+    name = db.Column(String(100), nullable=False, unique=True)
+    abbreviation = db.Column(String(10))
+    description = db.Column(Text)
+    color = db.Column(String(7))  # Hex color code
+    active = db.Column(Boolean, default=True)
+    
+    # Relationships
+    specialties = relationship("Specialty", back_populates="category")
+
+class Specialty(db.Model):
+    """Model for specialty badges"""
+    __tablename__ = 'specialties'
+    
+    id = db.Column(Integer, primary_key=True)
+    name = db.Column(String(100), nullable=False)
+    category_id = db.Column(Integer, ForeignKey('specialty_categories.id'), nullable=False)
+    requirements = db.Column(Text)
+    difficulty_level = db.Column(Integer, default=1)  # 1-3
+    active = db.Column(Boolean, default=True)
+    
+    # Relationships
+    category = relationship("SpecialtyCategory", back_populates="specialties")
+    specialty_progress = relationship("SpecialtyProgress", back_populates="specialty")
+
+class SpecialtyProgress(db.Model):
+    """Model for member's progress in specialties"""
+    __tablename__ = 'specialty_progress'
+    
+    id = db.Column(Integer, primary_key=True)
+    member_id = db.Column(Integer, ForeignKey('members.id'), nullable=False)
+    specialty_id = db.Column(Integer, ForeignKey('specialties.id'), nullable=False)
+    status = db.Column(String(20), default='started')  # 'started', 'completed'
+    start_date = db.Column(Date, default=date.today)
+    completion_date = db.Column(Date)
+    instructor_id = db.Column(Integer, ForeignKey('members.id'))
+    notes = db.Column(Text)
+    
+    # Relationships
+    member = relationship("Member", back_populates="specialty_progress", foreign_keys=[member_id])
+    specialty = relationship("Specialty", back_populates="specialty_progress")
+    instructor = relationship("Member", foreign_keys=[instructor_id])
+
+class SpiritualActivity(db.Model):
+    """Model for spiritual activities tracking"""
+    __tablename__ = 'spiritual_activities'
+    
+    id = db.Column(Integer, primary_key=True)
+    member_id = db.Column(Integer, ForeignKey('members.id'), nullable=False)
+    activity_type = db.Column(String(50), nullable=False)  # 'bible_year', 'spirit_prophecy', 'contest', 'study'
+    activity_name = db.Column(String(100), nullable=False)
+    progress = db.Column(Integer, default=0)  # Percentage or points
+    status = db.Column(String(20), default='active')  # 'active', 'completed', 'paused'
+    start_date = db.Column(Date, default=date.today)
+    completion_date = db.Column(Date)
+    notes = db.Column(Text)
+    
+    # Relationships
+    member = relationship("Member", back_populates="spiritual_activities")
+
+class Ceremony(db.Model):
+    """Model for ceremonies (investiture, club opening, etc.)"""
+    __tablename__ = 'ceremonies'
+    
+    id = db.Column(Integer, primary_key=True)
+    name = db.Column(String(100), nullable=False)
+    ceremony_type = db.Column(String(50), nullable=False)  # 'investiture', 'club_opening', 'admission'
+    date = db.Column(Date, nullable=False)
+    location = db.Column(String(200))
+    description = db.Column(Text)
+    status = db.Column(String(20), default='planned')  # 'planned', 'completed', 'cancelled'
+    
+    # Relationships
+    candidates = relationship("CeremonyCandidate", back_populates="ceremony")
+
+class CeremonyCandidate(db.Model):
+    """Model for ceremony candidates"""
+    __tablename__ = 'ceremony_candidates'
+    
+    id = db.Column(Integer, primary_key=True)
+    ceremony_id = db.Column(Integer, ForeignKey('ceremonies.id'), nullable=False)
+    member_id = db.Column(Integer, ForeignKey('members.id'), nullable=False)
+    candidate_type = db.Column(String(50), nullable=False)  # 'class', 'specialty', 'admission'
+    item_name = db.Column(String(100))  # Class or specialty name
+    approved = db.Column(Boolean, default=False)
+    notes = db.Column(Text)
+    
+    # Relationships
+    ceremony = relationship("Ceremony", back_populates="candidates")
+    member = relationship("Member", back_populates="ceremony_candidates")

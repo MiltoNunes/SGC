@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{{ specialty.name }} - Especialidades{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-medal text-primary me-2"></i>
+            Especialidade: {{ specialty.name }}
+        </h1>
+        <p class="text-muted">Categoria: {{ specialty.category.name }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('specialties_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<!-- Specialty Information -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Informações da Especialidade
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Categoria:</strong><br>
+                        <span class="badge" style="background-color: {{ specialty.category.color }}; color: {% if specialty.category.color in ['#FFFF00', '#00FFFF'] %}#000{% else %}#fff{% endif %};">
+                            {{ specialty.category.name }}
+                        </span>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Nível de Dificuldade:</strong><br>
+                        {% for i in range(specialty.difficulty_level) %}
+                            <i class="fas fa-star text-warning"></i>
+                        {% endfor %}
+                        {% for i in range(3 - specialty.difficulty_level) %}
+                            <i class="far fa-star text-warning"></i>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Membros Trabalhando:</strong><br>
+                        <span class="badge bg-primary">{{ progress_records|length }}</span>
+                    </div>
+                </div>
+                
+                {% if specialty.requirements %}
+                <hr>
+                <strong>Requisitos:</strong>
+                <div class="mt-2">{{ specialty.requirements }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Members Working on Specialty -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users me-2"></i>Membros Trabalhando nesta Especialidade
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if progress_records %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Membro</th>
+                                <th>Status</th>
+                                <th>Data de Início</th>
+                                <th>Data de Conclusão</th>
+                                <th>Instrutor</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for progress in progress_records %}
+                            <tr>
+                                <td>
+                                    <strong>{{ progress.member.name }}</strong>
+                                    <small class="text-muted d-block">
+                                        {{ progress.member.member_type.title() }}
+                                    </small>
+                                </td>
+                                <td>
+                                    {% if progress.status == 'started' %}
+                                        <span class="badge bg-warning">Em Andamento</span>
+                                    {% elif progress.status == 'completed' %}
+                                        <span class="badge bg-success">Concluída</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ progress.start_date.strftime('%d/%m/%Y') if progress.start_date else '-' }}</td>
+                                <td>{{ progress.completion_date.strftime('%d/%m/%Y') if progress.completion_date else '-' }}</td>
+                                <td>{{ progress.instructor.name if progress.instructor else '-' }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" title="Editar Progresso">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-outline-success" title="Marcar como Concluída">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-medal fa-2x text-muted mb-3"></i>
+                    <h6 class="text-muted">Nenhum membro trabalhando nesta especialidade</h6>
+                    <p class="text-muted">Adicione membros para começar a acompanhar o progresso.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

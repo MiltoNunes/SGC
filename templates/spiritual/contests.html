@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Concursos - Atividades Espirituais{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-trophy text-primary me-2"></i>
+            Concursos Espirituais
+        </h1>
+        <p class="text-muted">Acompanhamento de concursos e competições espirituais</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <button class="btn btn-primary" disabled>
+            <i class="fas fa-plus me-2"></i>Novo Concurso
+        </button>
+    </div>
+</div>
+
+<!-- Contest Types -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-gradient-primary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-book fa-2x mb-2"></i>
+                <h5>Ano Bíblico</h5>
+                <p class="mb-0">Conhecimento bíblico</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-gradient-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-history fa-2x mb-2"></i>
+                <h5>História dos Desbravadores</h5>
+                <p class="mb-0">Conhecimento histórico</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-gradient-warning text-dark">
+            <div class="card-body text-center">
+                <i class="fas fa-calculator fa-2x mb-2"></i>
+                <h5>Faça a Soma</h5>
+                <p class="mb-0">Atividades matemáticas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-gradient-info text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-2x mb-2"></i>
+                <h5>Pontuação</h5>
+                <p class="mb-0">Sistema de pontos</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contest Activities -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list me-2"></i>Participantes dos Concursos
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if activities %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Membro</th>
+                                <th>Concurso</th>
+                                <th>Pontuação</th>
+                                <th>Status</th>
+                                <th>Data de Início</th>
+                                <th>Observações</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in activities %}
+                            <tr>
+                                <td>
+                                    <strong>{{ activity.member.name }}</strong>
+                                    <small class="text-muted d-block">{{ activity.member.member_type.title() }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ activity.activity_name }}</span>
+                                </td>
+                                <td>
+                                    <strong class="text-primary">{{ activity.progress }} pts</strong>
+                                </td>
+                                <td>
+                                    {% if activity.status == 'active' %}
+                                        <span class="badge bg-primary">Ativo</span>
+                                    {% elif activity.status == 'completed' %}
+                                        <span class="badge bg-success">Concluído</span>
+                                    {% elif activity.status == 'paused' %}
+                                        <span class="badge bg-warning">Pausado</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ activity.start_date.strftime('%d/%m/%Y') if activity.start_date else '-' }}</td>
+                                <td>
+                                    {% if activity.notes %}
+                                        <small class="text-muted">{{ activity.notes[:50] }}...</small>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-outline-success" title="Adicionar Pontos">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum concurso registrado</h5>
+                    <p class="text-muted">Comece adicionando participantes aos concursos espirituais.</p>
+                    <button class="btn btn-primary" disabled>
+                        <i class="fas fa-plus me-2"></i>Adicionar Primeiro Concurso
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Ano Bíblico - Atividades Espirituais{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-book-open text-primary me-2"></i>
+            Ano Bíblico
+        </h1>
+        <p class="text-muted">Acompanhamento da leitura anual da Bíblia</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <button class="btn btn-primary" disabled>
+            <i class="fas fa-plus me-2"></i>Nova Atividade
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4>{{ activities|length }}</h4>
+                <p class="mb-0">Participantes Ativos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4>{{ activities|selectattr("status", "equalto", "completed")|list|length }}</h4>
+                <p class="mb-0">Concluídos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <h4>{{ activities|selectattr("status", "equalto", "active")|list|length }}</h4>
+                <p class="mb-0">Em Andamento</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4>
+                    {% set total_progress = activities|sum(attribute='progress') %}
+                    {% if activities|length > 0 %}
+                        {{ (total_progress / activities|length)|round|int }}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </h4>
+                <p class="mb-0">Progresso Médio</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Activities List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list me-2"></i>Participantes do Ano Bíblico
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if activities %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Membro</th>
+                                <th>Atividade</th>
+                                <th>Progresso</th>
+                                <th>Status</th>
+                                <th>Data de Início</th>
+                                <th>Data de Conclusão</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in activities %}
+                            <tr>
+                                <td>
+                                    <strong>{{ activity.member.name }}</strong>
+                                    <small class="text-muted d-block">{{ activity.member.member_type.title() }}</small>
+                                </td>
+                                <td>{{ activity.activity_name }}</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ activity.progress }}%" 
+                                             aria-valuenow="{{ activity.progress }}" 
+                                             aria-valuemin="0" aria-valuemax="100">
+                                            {{ activity.progress }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if activity.status == 'active' %}
+                                        <span class="badge bg-primary">Ativo</span>
+                                    {% elif activity.status == 'completed' %}
+                                        <span class="badge bg-success">Concluído</span>
+                                    {% elif activity.status == 'paused' %}
+                                        <span class="badge bg-warning">Pausado</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ activity.start_date.strftime('%d/%m/%Y') if activity.start_date else '-' }}</td>
+                                <td>{{ activity.completion_date.strftime('%d/%m/%Y') if activity.completion_date else '-' }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-outline-info" title="Atualizar Progresso">
+                                            <i class="fas fa-chart-line"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhuma atividade do Ano Bíblico registrada</h5>
+                    <p class="text-muted">Comece adicionando participantes para o Ano Bíblico.</p>
+                    <button class="btn btn-primary" disabled>
+                        <i class="fas fa-plus me-2"></i>Adicionar Primeira Atividade
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

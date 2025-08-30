@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Relatório de Membros - Clube de Desbravadores{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-chart-bar text-primary me-2"></i>
+            Relatório de Membros
+        </h1>
+        <p class="text-muted">Informações detalhadas sobre os membros do clube</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="btn-group">
+            <button class="btn btn-success" onclick="exportToExcel()" title="Exportar para Excel">
+                <i class="fas fa-file-excel me-2"></i>Excel
+            </button>
+            <button class="btn btn-danger" onclick="exportToPDF()" title="Exportar para PDF">
+                <i class="fas fa-file-pdf me-2"></i>PDF
+            </button>
+            <button class="btn btn-info" onclick="window.print()" title="Imprimir">
+                <i class="fas fa-print me-2"></i>Imprimir
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4>{{ members|selectattr("member_type", "equalto", "pathfinder")|list|length }}</h4>
+                <p class="mb-0">Desbravadores</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4>{{ members|selectattr("member_type", "equalto", "leader")|list|length }}</h4>
+                <p class="mb-0">Líderes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4>{{ members|selectattr("gender", "equalto", "M")|list|length }}</h4>
+                <p class="mb-0">Masculino</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <h4>{{ members|selectattr("gender", "equalto", "F")|list|length }}</h4>
+                <p class="mb-0">Feminino</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Members Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users me-2"></i>Lista Completa de Membros
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if members %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="membersTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Nome</th>
+                                <th>Tipo</th>
+                                <th>Sexo</th>
+                                <th>Idade</th>
+                                <th>Telefone</th>
+                                <th>Email</th>
+                                <th>Responsável</th>
+                                <th>Tel. Responsável</th>
+                                <th>Data de Cadastro</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in members %}
+                            <tr>
+                                <td><strong>{{ member.name }}</strong></td>
+                                <td>
+                                    {% if member.member_type == 'pathfinder' %}
+                                        <span class="badge bg-primary">Desbravador</span>
+                                    {% elif member.member_type == 'leader' %}
+                                        <span class="badge bg-success">Líder</span>
+                                    {% elif member.member_type == 'instructor' %}
+                                        <span class="badge bg-info">Instrutor</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if member.gender == 'M' %}
+                                        <i class="fas fa-mars text-primary" title="Masculino"></i>
+                                    {% else %}
+                                        <i class="fas fa-venus text-danger" title="Feminino"></i>
+                                    {% endif %}
+                                </td>
+                                <td>{{ ((date.today() - member.birth_date).days / 365.25)|int }} anos</td>
+                                <td>{{ member.phone or '-' }}</td>
+                                <td>{{ member.email or '-' }}</td>
+                                <td>{{ member.parent_name or '-' }}</td>
+                                <td>{{ member.parent_phone or '-' }}</td>
+                                <td>{{ member.registration_date.strftime('%d/%m/%Y') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Summary Footer -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-md-2">
+                                        <strong>Total de Membros</strong><br>
+                                        <span class="h4 text-primary">{{ members|length }}</span>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <strong>Desbravadores</strong><br>
+                                        <span class="h4 text-primary">{{ members|selectattr("member_type", "equalto", "pathfinder")|list|length }}</span>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <strong>Líderes</strong><br>
+                                        <span class="h4 text-success">{{ members|selectattr("member_type", "equalto", "leader")|list|length }}</span>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <strong>Masculino</strong><br>
+                                        <span class="h4 text-info">{{ members|selectattr("gender", "equalto", "M")|list|length }}</span>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <strong>Feminino</strong><br>
+                                        <span class="h4 text-warning">{{ members|selectattr("gender", "equalto", "F")|list|length }}</span>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <strong>Relatório gerado em</strong><br>
+                                        <span class="h6">{{ date.today().strftime('%d/%m/%Y') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum membro para relatório</h5>
+                    <p class="text-muted">Cadastre membros para gerar relatórios detalhados.</p>
+                    <a href="{{ url_for('member_new') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Cadastrar Primeiro Membro
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn-group, .card-header, nav, .no-print {
+        display: none !important;
+    }
+    
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    
+    .table {
+        font-size: 12px;
+    }
+    
+    .badge {
+        background-color: #000 !important;
+        color: #fff !important;
+    }
+}
+</style>
+
+<script>
+function exportToExcel() {
+    alert('Funcionalidade de exportação para Excel em desenvolvimento');
+}
+
+function exportToPDF() {
+    alert('Funcionalidade de exportação para PDF em desenvolvimento');
+}
+</script>
+{% endblock %}

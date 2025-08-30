@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Clube de Desbravadores{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-tachometer-alt text-primary me-2"></i>
+            Dashboard do Clube
+        </h1>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ total_members }}</h4>
+                        <p class="card-text">Desbravadores Ativos</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('members_list', type='pathfinder') }}" class="text-white text-decoration-none">
+                    <small>Ver todos <i class="fas fa-arrow-right"></i></small>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ total_leaders }}</h4>
+                        <p class="card-text">Líderes Ativos</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-tie fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('members_list', type='leader') }}" class="text-white text-decoration-none">
+                    <small>Ver todos <i class="fas fa-arrow-right"></i></small>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ total_classes_in_progress }}</h4>
+                        <p class="card-text">Classes em Andamento</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-graduation-cap fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('classes_list') }}" class="text-dark text-decoration-none">
+                    <small>Ver todas <i class="fas fa-arrow-right"></i></small>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ total_specialties_in_progress }}</h4>
+                        <p class="card-text">Especialidades em Andamento</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-medal fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('specialties_list') }}" class="text-white text-decoration-none">
+                    <small>Ver todas <i class="fas fa-arrow-right"></i></small>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt text-warning me-2"></i>
+                    Ações Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('member_new') }}" class="btn btn-primary w-100">
+                            <i class="fas fa-user-plus me-2"></i>Novo Membro
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('classes_list') }}" class="btn btn-success w-100">
+                            <i class="fas fa-graduation-cap me-2"></i>Gerenciar Classes
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('specialties_list') }}" class="btn btn-info w-100">
+                            <i class="fas fa-medal me-2"></i>Especialidades
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('initialize_data') }}" class="btn btn-warning w-100">
+                            <i class="fas fa-database me-2"></i>Inicializar Dados
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Ceremonies -->
+{% if upcoming_ceremonies %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-calendar-alt text-primary me-2"></i>
+                    Próximas Cerimônias
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Tipo</th>
+                                <th>Data</th>
+                                <th>Local</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ceremony in upcoming_ceremonies %}
+                            <tr>
+                                <td>{{ ceremony.name }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        {{ ceremony.ceremony_type.replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                                <td>{{ ceremony.date.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ ceremony.location or 'Não definido' }}</td>
+                                <td>
+                                    <span class="badge bg-success">{{ ceremony.status.title() }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

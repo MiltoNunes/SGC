@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if member %}Editar Membro{% else %}Novo Membro{% endif %} - Clube de Desbravadores
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-user-edit text-primary me-2"></i>
+            {% if member %}Editar Membro{% else %}Novo Membro{% endif %}
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('members_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('member_save') }}">
+                    {% if member %}
+                        <input type="hidden" name="id" value="{{ member.id }}">
+                    {% endif %}
+                    
+                    <div class="row">
+                        <!-- Basic Information -->
+                        <div class="col-md-8">
+                            <h5 class="mb-3">
+                                <i class="fas fa-user me-2"></i>Informações Básicas
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Nome Completo *</label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       value="{{ member.name if member else '' }}" required>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="birth_date" class="form-label">Data de Nascimento *</label>
+                                    <input type="date" class="form-control" id="birth_date" name="birth_date" 
+                                           value="{{ member.birth_date if member else '' }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="gender" class="form-label">Sexo *</label>
+                                    <select class="form-select" id="gender" name="gender" required>
+                                        <option value="">Selecione...</option>
+                                        <option value="M" {% if member and member.gender == 'M' %}selected{% endif %}>Masculino</option>
+                                        <option value="F" {% if member and member.gender == 'F' %}selected{% endif %}>Feminino</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="member_type" class="form-label">Tipo de Membro *</label>
+                                <select class="form-select" id="member_type" name="member_type" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="pathfinder" {% if member and member.member_type == 'pathfinder' %}selected{% endif %}>
+                                        Desbravador
+                                    </option>
+                                    <option value="leader" {% if member and member.member_type == 'leader' %}selected{% endif %}>
+                                        Líder
+                                    </option>
+                                    <option value="instructor" {% if member and member.member_type == 'instructor' %}selected{% endif %}>
+                                        Instrutor
+                                    </option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Endereço</label>
+                                <textarea class="form-control" id="address" name="address" rows="3">{{ member.address if member else '' }}</textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Contact Information -->
+                        <div class="col-md-4">
+                            <h5 class="mb-3">
+                                <i class="fas fa-phone me-2"></i>Contato
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Telefone</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" 
+                                       value="{{ member.phone if member else '' }}">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       value="{{ member.email if member else '' }}">
+                            </div>
+                            
+                            <h5 class="mb-3 mt-4">
+                                <i class="fas fa-users me-2"></i>Responsável
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="parent_name" class="form-label">Nome do Responsável</label>
+                                <input type="text" class="form-control" id="parent_name" name="parent_name" 
+                                       value="{{ member.parent_name if member else '' }}">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="parent_phone" class="form-label">Telefone do Responsável</label>
+                                <input type="tel" class="form-control" id="parent_phone" name="parent_phone" 
+                                       value="{{ member.parent_phone if member else '' }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-12 text-end">
+                            <a href="{{ url_for('members_list') }}" class="btn btn-secondary me-2">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>
+                                {% if member %}Atualizar{% else %}Cadastrar{% endif %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

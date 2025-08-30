@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Especialidades - Clube de Desbravadores{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-medal text-primary me-2"></i>
+            Especialidades por Categoria
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    {% for category in categories %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header" style="background-color: {{ category.color }}; color: {% if category.color in ['#FFFF00', '#00FFFF'] %}#000{% else %}#fff{% endif %};">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-certificate me-2"></i>
+                    {{ category.abbreviation }}
+                </h5>
+                <small>{{ category.name }}</small>
+            </div>
+            <div class="card-body">
+                {% if category.description %}
+                <p class="card-text text-muted small">{{ category.description }}</p>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <strong>Especialidades:</strong>
+                    <span class="badge bg-secondary">{{ category.specialties|length }}</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-primary btn-sm w-100" disabled>
+                    <i class="fas fa-cog me-2"></i>Gerenciar Especialidades
+                </button>
+                <small class="text-muted d-block text-center mt-1">Em desenvolvimento</small>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not categories %}
+<div class="row">
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="fas fa-medal fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">Nenhuma categoria encontrada</h5>
+            <p class="text-muted">As categorias de especialidades ainda não foram inicializadas.</p>
+            <a href="{{ url_for('initialize_data') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Inicializar Dados Básicos
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}{{ progressive_class.name }} - Classes Progressivas{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-certificate text-primary me-2"></i>
+            Classe {{ progressive_class.name }}
+        </h1>
+        <p class="text-muted">{{ progressive_class.name_english }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('classes_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<!-- Class Information -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Informações da Classe
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>Faixa Etária:</strong><br>
+                        {% if progressive_class.age_min and progressive_class.age_max %}
+                            {{ progressive_class.age_min }} - {{ progressive_class.age_max }} anos
+                        {% else %}
+                            Não definida
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Ordem:</strong><br>
+                        {{ progressive_class.order }}º na progressão
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Descrição:</strong><br>
+                        {{ progressive_class.description or 'Não disponível' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Member Form -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user-plus me-2"></i>Adicionar Membro à Classe
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_member_to_class') }}">
+                    <input type="hidden" name="class_id" value="{{ progressive_class.id }}">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <select class="form-select" name="member_id" required>
+                                <option value="">Selecione um membro...</option>
+                                <!-- This would be populated with active members -->
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Adicionar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Members in Class -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users me-2"></i>Membros na Classe
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if progress_records %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Membro</th>
+                                <th>Status</th>
+                                <th>Data de Início</th>
+                                <th>Data de Conclusão</th>
+                                <th>Instrutor</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for progress in progress_records %}
+                            <tr>
+                                <td>
+                                    <strong>{{ progress.member.name }}</strong>
+                                    <small class="text-muted d-block">
+                                        Idade: {{ (date.today() - progress.member.birth_date).days // 365 }} anos
+                                    </small>
+                                </td>
+                                <td>
+                                    {% if progress.status == 'started' %}
+                                        <span class="badge bg-warning">Em Andamento</span>
+                                    {% elif progress.status == 'completed' %}
+                                        <span class="badge bg-success">Concluído</span>
+                                    {% elif progress.status == 'invested' %}
+                                        <span class="badge bg-primary">Investido</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ progress.start_date.strftime('%d/%m/%Y') if progress.start_date else '-' }}</td>
+                                <td>{{ progress.completion_date.strftime('%d/%m/%Y') if progress.completion_date else '-' }}</td>
+                                <td>{{ progress.instructor.name if progress.instructor else '-' }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" title="Editar Progresso">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-outline-success" title="Marcar como Concluído">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-users fa-2x text-muted mb-3"></i>
+                    <h6 class="text-muted">Nenhum membro nesta classe</h6>
+                    <p class="text-muted">Adicione membros para começar a acompanhar o progresso.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

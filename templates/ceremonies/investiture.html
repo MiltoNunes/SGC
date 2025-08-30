@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Cerimônias de Investidura - Clube de Desbravadores{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-award text-primary me-2"></i>
+            Cerimônias de Investidura
+        </h1>
+        <p class="text-muted">Planejamento e gestão das cerimônias</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <button class="btn btn-primary" disabled>
+            <i class="fas fa-plus me-2"></i>Nova Cerimônia
+        </button>
+    </div>
+</div>
+
+<!-- Upcoming Ceremonies -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-calendar me-2"></i>Cerimônias Programadas
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if ceremonies %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Tipo</th>
+                                <th>Data</th>
+                                <th>Local</th>
+                                <th>Candidatos</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ceremony in ceremonies %}
+                            <tr>
+                                <td>
+                                    <strong>{{ ceremony.name }}</strong>
+                                    {% if ceremony.description %}
+                                        <small class="text-muted d-block">{{ ceremony.description[:50] }}...</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if ceremony.ceremony_type == 'investiture' %}
+                                        <span class="badge bg-primary">Investidura</span>
+                                    {% elif ceremony.ceremony_type == 'club_opening' %}
+                                        <span class="badge bg-success">Abertura de Clube</span>
+                                    {% elif ceremony.ceremony_type == 'admission' %}
+                                        <span class="badge bg-info">Admissão</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ ceremony.date.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ ceremony.location or 'Não definido' }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ ceremony.candidates|length }}</span>
+                                </td>
+                                <td>
+                                    {% if ceremony.status == 'planned' %}
+                                        <span class="badge bg-warning">Planejada</span>
+                                    {% elif ceremony.status == 'completed' %}
+                                        <span class="badge bg-success">Concluída</span>
+                                    {% elif ceremony.status == 'cancelled' %}
+                                        <span class="badge bg-danger">Cancelada</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-outline-info" title="Ver Candidatos">
+                                            <i class="fas fa-users"></i>
+                                        </button>
+                                        <button class="btn btn-outline-success" title="Gerar Relatório">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-award fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhuma cerimônia programada</h5>
+                    <p class="text-muted">Comece planejando sua próxima cerimônia de investidura.</p>
+                    <button class="btn btn-primary" disabled>
+                        <i class="fas fa-plus me-2"></i>Planejar Primeira Cerimônia
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ceremony Planning Guide -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>Guia de Planejamento
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-check-circle text-success me-2"></i>Pré-Cerimônia</h6>
+                        <ul class="list-unstyled">
+                            <li>• Definir data e local</li>
+                            <li>• Selecionar candidatos</li>
+                            <li>• Preparar cronograma</li>
+                            <li>• Organizar materiais</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-calendar-check text-primary me-2"></i>Durante a Cerimônia</h6>
+                        <ul class="list-unstyled">
+                            <li>• Escola Sabatina</li>
+                            <li>• Culto Divino</li>
+                            <li>• Cerimônia de Investidura</li>
+                            <li>• Encerramento</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-tasks text-warning me-2"></i>Pós-Cerimônia</h6>
+                        <ul class="list-unstyled">
+                            <li>• Registrar investidos</li>
+                            <li>• Atualizar fichas</li>
+                            <li>• Gerar relatórios</li>
+                            <li>• Arquivar documentos</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Lista de Membros - Clube de Desbravadores{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-users text-primary me-2"></i>
+            {% if current_type == 'pathfinder' %}
+                Desbravadores
+            {% elif current_type == 'leader' %}
+                Líderes
+            {% else %}
+                Todos os Membros
+            {% endif %}
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('member_new') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Novo Membro
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="type" class="form-label">Tipo</label>
+                        <select class="form-select" name="type" id="type">
+                            <option value="all" {% if current_type == 'all' %}selected{% endif %}>Todos</option>
+                            <option value="pathfinder" {% if current_type == 'pathfinder' %}selected{% endif %}>Desbravadores</option>
+                            <option value="leader" {% if current_type == 'leader' %}selected{% endif %}>Líderes</option>
+                            <option value="instructor" {% if current_type == 'instructor' %}selected{% endif %}>Instrutores</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="search" class="form-label">Buscar por nome</label>
+                        <input type="text" class="form-control" name="search" id="search" 
+                               value="{{ search }}" placeholder="Digite o nome...">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Filtrar
+                            </button>
+                            <a href="{{ url_for('members_list') }}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Limpar
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Members Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if members %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Tipo</th>
+                                <th>Data de Nascimento</th>
+                                <th>Telefone</th>
+                                <th>Email</th>
+                                <th>Data de Cadastro</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in members %}
+                            <tr>
+                                <td>
+                                    <strong>{{ member.name }}</strong>
+                                    {% if member.member_type == 'pathfinder' %}
+                                        <small class="text-muted d-block">
+                                            Idade: {{ (date.today() - member.birth_date).days // 365 }} anos
+                                        </small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if member.member_type == 'pathfinder' %}
+                                        <span class="badge bg-primary">Desbravador</span>
+                                    {% elif member.member_type == 'leader' %}
+                                        <span class="badge bg-success">Líder</span>
+                                    {% elif member.member_type == 'instructor' %}
+                                        <span class="badge bg-info">Instrutor</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ member.birth_date.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ member.phone or '-' }}</td>
+                                <td>{{ member.email or '-' }}</td>
+                                <td>{{ member.registration_date.strftime('%d/%m/%Y') }}</td>
+                                <td>
+                                    <a href="{{ url_for('member_detail', id=member.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum membro encontrado</h5>
+                    <p class="text-muted">
+                        {% if search %}
+                            Nenhum membro corresponde aos critérios de busca.
+                        {% else %}
+                            Ainda não há membros cadastrados no sistema.
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('member_new') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Cadastrar Primeiro Membro
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
