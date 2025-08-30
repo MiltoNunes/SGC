@@ -1,0 +1,1013 @@
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui" onLoad="fncRibbon" loadImage="fncLoadImage">
+
+<ribbon startFromScratch="true">
+<!--  ***TAG QAT*** -->
+<tabs>
+
+<!--  *** GUIA MENU INICIAL *** -->
+<tab id="guiaMENUINICIAL" label="MENU INICIAL">
+
+<!--  *** GRUPO DASHBOARD *** -->
+<group id="grDash" 
+label="Dashboard">
+<button id="btDash1" 
+image="Dashboard.png" 
+label="Dashboard" 
+size="large"
+ onAction="fncOnAction"/>
+</group>
+
+
+<!--  *** GRUPO ESPIRITUAL *** -->
+<group id="grEspiritual" 
+label="Espiritual">
+
+<button id="btColet" 
+image="coletanea.PNG" 
+label="Coletânea" 
+size="large" onAction="=fncAbrirObjeto('frmColetanea',1)"/>
+
+<separator id="spSeparador7"/>
+
+<menu id="mnAnoB"
+ image="Ano Biblico.png" 
+label="Ano Biblico" 
+size="large">
+
+<button id="btPersAnoB"
+ image="Novo.PNG"
+ label="Personalizar Ano Bíblico" 
+ onAction="=fncAbrirObjeto('frmCriarAnoBiblico',1)"/>
+
+<button id="btLeitAnoB"
+ image="EstBbc.PNG"
+ label="Leitura do Ano Bíblico" 
+  onAction="=fncAbrirObjeto('frmAno_Biblico',1)"/>
+
+<button id="btRelAnoB"
+ image="Relatorio.PNG"
+ label="Relatório do Ano Bíblico" 
+  onAction="=fncAbrirObjeto('rltAnoBiblico',2)"/>
+
+</menu>
+
+<separator id="spSeparador6"/>
+
+<button id="btESPR" 
+image="EProf.PNG" 
+label="Espirito de Profecia" 
+size="large" onAction="=fncAbrirObjeto('frmEsp_Prof',1)"/>
+
+<separator id="spSeparador5"/>
+
+
+<menu id="mnCBB"
+ image="CLAsseBBC.PNG" 
+label="Classe Bíblica" 
+size="large">
+
+
+<menu id="mnEBB"
+ image="EstBbc.png" 
+label="Estudos Biblicos" >
+
+<menu id="mnEBB1" 
+image="Estudo1.png" 
+label="Jóias da Eternidade">
+
+<button id="btE1Miniatura"
+ image="Estudo1.png"
+ label="Miniatura" 
+onAction="=fncAbrirObjeto('frmEB1Minuatura',1)"/>
+
+<button id="btE1CP1"
+ image="Estudo1.png"
+ label="Capítulo 1" 
+onAction="=fncAbrirObjeto('frmEBJoias1',1)"/>
+
+<button id="btE1CP2"
+ image="Estudo1.png"
+ label="Capítulo 2" 
+onAction="=fncAbrirObjeto('frmEBJoias2',1)"/>
+
+<button id="btE1CP3" 
+image="Estudo1.png" 
+label="Capítulo 3" 
+onAction="=fncAbrirObjeto('frmEBJoias3',1)"/>
+
+<button id="btE1CP4"
+ image="Estudo1.png" 
+label="Capítulo 4" 
+onAction="=fncAbrirObjeto('frmEBJoias4',1)"/>
+
+<button id="btE1CP5" 
+image="Estudo1.png" 
+label="Capítulo 5" 
+onAction="=fncAbrirObjeto('frmEBJoias5',1)"/>
+
+<button id="btE1CP6" 
+image="Estudo1.png"
+ label="Capítulo 6" 
+onAction="=fncAbrirObjeto('frmEBJoias6',1)"/>
+
+<button id="btE1CP7"
+ image="Estudo1.png" 
+label="Capítulo 7"
+onAction="=fncAbrirObjeto('frmEBJoias7',1)"/>
+
+<button id="btE1CP8"
+ image="Estudo1.png" 
+label="Capítulo 8" 
+onAction="=fncAbrirObjeto('frmEBJoias8',1)"/>
+
+<button id="btE1CP9"
+ image="Estudo1.png"
+ label="Capítulo 9" 
+onAction="=fncAbrirObjeto('frmEBJoias9',1)"/>
+
+<button id="btE1CP10" 
+image="Estudo1.png" 
+label="Capítulo 10" 
+onAction="=fncAbrirObjeto('frmEBJoias10',1)"/>
+
+<button id="btE1CP11"
+ image="Estudo1.png"
+ label="Capítulo 11" 
+onAction="=fncAbrirObjeto('frmEBJoias11',1)"/>
+
+<button id="btE1CP12"
+ image="Estudo1.png" 
+label="Capítulo 12" 
+onAction="=fncAbrirObjeto('frmEBJoias12',1)"/>
+
+<button id="btE1CP13"
+ image="Estudo1.png" 
+label="Capítulo 13" 
+onAction="=fncAbrirObjeto('frmEBJoias13',1)"/>
+
+<button id="btE1CP14"
+ image="Estudo1.png" 
+label="Capítulo 14" 
+onAction="=fncAbrirObjeto('frmEBJoias14',1)"/>
+
+</menu>
+
+<button id="btEDescjesus" 
+image="Descobrindo Jesus.png" 
+label="Descobrindo Jesus" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Estudos bíblicos\Descobrindo Jesus.pdf" onAction="fncOnAction"/>
+
+</menu>
+</menu>
+
+
+
+<separator id="spSeparador4"/>
+
+<menu id="mnConc"
+ image="Concurso.png" 
+label="Concursos" 
+size="large">
+
+<button id="btCABB"
+ image="Ano Biblico.png" 
+label="Ano Biblico" 
+onAction="=fncAbrirObjeto('frmConcAnoBb',1)"/>
+
+
+<button id="btCHDbv"
+ image="Clube.PNG" 
+label="Historia dos Dbv's" 
+onAction="=fncAbrirObjeto('frmHist_Dbv',1)"/>
+
+<button id="btCFSoma"
+ image="Pedidos.PNG" 
+label="Faça a Soma" 
+onAction="=fncAbrirObjeto('frmFacaSoma',1)"/>
+
+<button id="btPTC"
+ image="avaliacoes.PNG" 
+label="Pontuação" 
+onAction="=fncAbrirObjeto('frmPontuacao',1)"/>
+
+</menu>
+
+
+<separator id="spSeparador17"/>
+
+<menu id="mnCLLV" image="CLBLIVRO.png" label="Clube do Livro" size="large">
+<button id="btCLLV" image="info.png" label="Informações sobre o Clube do Livro" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Clube do Livro\info.pdf" onAction="fncOnAction"/>
+<button id="btMODCTR" imageMso="DataSourceCatalogCopyModify" label="Modelo de Controle" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Clube do Livro.pdf" onAction="fncOnAction"/>
+</menu>
+</group>
+<!--  *** GRUPO CERIMONIAS *** -->
+
+<group id="grCerimonias" label="Cerimónias">
+
+<menu id="mnAbert"
+image="Clube.png" 
+label="Abertura de Clube" 
+size="large">
+
+<menu id="mnAbCronog" 
+image="controle.png" 
+label="Cronograma">
+
+<button id="btCriar" 
+image="configuracoes.png" 
+label="Criar Cronograma" 
+onAction="fncOnAction"/>
+
+<button id="btModCron" 
+image="controle.png" 
+label="Modelos de Cronograma" 
+onAction="fncOnAction"/>
+
+</menu>
+
+<button id="btESab" 
+image="GRUser.png" 
+label="Escola Sabatina" 
+onAction="fncOnAction"/>
+
+<button id="btCultoD" 
+image="EstBbc.png" 
+label="Culto Divino" 
+onAction="fncOnAction"/>
+
+</menu>
+
+<separator id="spSeparador0"/>
+
+<menu id="mnInvest" 
+image="Cerimônia.png" 
+label="Investidura" 
+size="large">
+
+<menu id="mnCerim" 
+image="Cerimônia.png" 
+label="Cerimónia">
+
+<menu id="mnInvCronog" 
+image="controle.png" 
+label="Cronograma">
+
+<button id="btInvCriar" 
+image="configuracoes.png" 
+label="Criar Cronograma" 
+onAction="fncOnAction"/>
+
+<button id="btInvModCron" 
+image="controle.png" 
+label="Modelos de Cronograma" 
+onAction="fncOnAction"/>
+
+</menu>
+
+<button id="btInvES" 
+image="GRUser.png" 
+label="Escola Sabatina" onAction="fncOnAction"/>
+
+<button id="btInvCD" 
+image="EstBbc.png" 
+label="Culto Divino" onAction="fncOnAction"/>
+
+</menu>
+
+<menu id="mnInvestidos" image="desbr.png" label="Candidatos a Investir">
+<menu id="mnDICLPROG" image="Classes.png" label="Classes Progressivas">
+<button id="btDIAmigo" image="Amigo.png" label="Amigo" onAction="=fncAbrirObjeto('frmAmigosInvestidos',1)"/>
+<button id="btDIComp" image="Companheiro.png" label="Companheiro" onAction="=fncAbrirObjeto('frmCompanheirosInvestidos',1)"/>
+<button id="btDIPesq" image="Pesquisador.png" label="Pesquisador" onAction="=fncAbrirObjeto('frmPesquisadorInvestidos',1)"/>
+<button id="btDIExcur" image="Excursionista.png" label="Excurcionista" onAction="=fncAbrirObjeto('frmExcursionistasInvestidos',1)"/>
+<button id="btDIPion" image="Pioneiro.png" label="Pioneiro" onAction="=fncAbrirObjeto('frmPioneirosInvestidos',1)"/>
+<button id="btDIGuia" image="Guia.png" label="Guia" onAction="=fncAbrirObjeto('frmGuiaInvestidos',1)"/>
+</menu>
+<button id="btCLAGR" image="CLASSEAGRUPADA.png" label="Classes Agrupadas" onAction="fncOnAction"/>
+<button id="btAdmLenço" image="Cerimônia.png" label="Admissão a Lenço" onAction="=fncAbrirObjeto('frmInvestirLenço',1)"/>
+<button id="btCLESP" image="Especialidades.png" label="Especialidades" onAction="fncOnAction"/>
+</menu>
+</menu>
+<separator id="spInvestidura2"/>
+<menu id="mnRelatInvest" image="Relatorio.png" label="Relatórios" size="large">
+<button id="btRCerim" image="Cerimônia.png" label="Cerimônia" onAction="fncOnAction"/>
+<menu id="mnRInvestidos" image="desbr.png" label="Candidatos a Investir">
+<menu id="mnRCLPROG" image="Classes.png" label="Classes Progressivas">
+<button id="btRDIAmigo" image="Amigo.png" label="Amigo" onAction="=fncAbrirObjeto('rltAmigosInvestidos',2)"/>
+<button id="btRDIComp" image="Companheiro.png" label="Companheiro" onAction="=fncAbrirObjeto('rltCompanheirosInvestido',2)"/>
+<button id="btRDIPesq" image="Pesquisador.png" label="Pesquisador" onAction="=fncAbrirObjeto('rltPesquisadorInvestido',2)"/>
+<button id="btRDIExcur" image="Excursionista.png" label="Excurcionista" onAction="=fncAbrirObjeto('rltExcursionistasInvestido',2)"/>
+<button id="btRDIPion" image="Pioneiro.png" label="Pioneiro" onAction="=fncAbrirObjeto('rltPioneirosInvestido',2)"/>
+<button id="btRDIGuia" image="Guia.png" label="Guia" onAction="=fncAbrirObjeto('rltGuiaInvestido',2)"/>
+</menu>
+<button id="btRCLAGR" image="CLASSEAGRUPADA.png" label="Classes Agrupadas" onAction="fncOnAction"/>
+<button id="btRAdmLenço" image="Cerimônia.png" label="Admissão a Lenço" onAction="=fncAbrirObjeto('rltAdmissaoLenço',2)"/>
+<button id="btRCESP" image="Especialidades.png" label="Especialidades" onAction="fncOnAction"/>
+</menu>
+</menu>
+</group>
+<!--  *** GRUPO GEST CLASSES E ESPECIALIDADES *** -->
+<group id="grClasses_especialidades" label="Gestão de Classes e Especialidades">
+<button id="btGAdmLenço" image="AdmLenço.png" label="Admissão a Lenço" size="large" onAction="=fncAbrirObjeto('frmAdmLenço',1)"/>
+<separator id="spSeparador100"/>
+<menu id="mnClasses" image="Classes.png" label="Classes" size="large">
+<menu id="mnGCLPROG" image="Classes.png" label="Classes Progressivas">
+<button id="btGAmigo" image="Amigo.png" label="Amigo" onAction="=fncAbrirObjeto('frmClasseAmigo',1)"/>
+<button id="btGComp" image="Companheiro.png" label="Companheiro" onAction="=fncAbrirObjeto('frmClasseCompanheiro',1)"/>
+<button id="btGPesq" image="Pesquisador.png" label="Pesquisador" onAction="=fncAbrirObjeto('frmClassePesquisador',1)"/>
+<button id="btGExcur" image="Excursionista.png" label="Excurcionista" onAction="=fncAbrirObjeto('frmClasseExcursionista',1)"/>
+<button id="btGPion" image="Pioneiro.png" label="Pioneiro" onAction="=fncAbrirObjeto('frmClassePioneiro',1)"/>
+<button id="btGGuia" image="Guia.png" label="Guia" onAction="=fncAbrirObjeto('frmClasseGuia',1)"/>
+</menu>
+<button id="btGAGR" image="CLASSEAGRUPADA.png" label="Classes Agrupadas" onAction="fncOnAction"/>
+</menu>
+<separator id="spSeparador"/>
+<menu id="mnEspecialidades" image="Especialidades.png" label="Especialidades" size="large">
+<button id="btEADRA" image="ADRA.png" label="ADRA" onAction="=fncAbrirObjeto('frmEspADRA',1)"/>
+<button id="btEAM" image="AM.png" label="Artes e Habilidades Manuais" onAction="=fncAbrirObjeto('frmEspAHM',1)"/>
+<button id="btEAA" image="AA.png" label="Atividades Agrícolas e Afins" onAction="=fncAbrirObjeto('frmEspAA',1)"/>
+<button id="btEAMC" image="AMC.png" label="Atividades Missionárias e Comunitárias" onAction="=fncAbrirObjeto('frmEspAM',1)"/>
+<button id="btEAP" image="AP.png" label="Atividades Profissionais" onAction="=fncAbrirObjeto('frmEspAP',1)"/>
+<button id="btEAR" image="AR.png" label="Atividades Recreativas" onAction="=fncAbrirObjeto('frmEspAR',1)"/>
+<button id="btECS" image="CS.png" label="Ciência e Saúde" onAction="=fncAbrirObjeto('frmEspCC',1)"/>
+<button id="btEEN" image="EN.png" label="Estudo da Natureza" onAction="=fncAbrirObjeto('frmEspEN',1)"/>
+<button id="btEHD" image="HD.png" label="Habilidades Domésticas" onAction="=fncAbrirObjeto('frmEspHD',1)"/>
+<button id="btEME" image="ME.png" label="Mestrados" onAction="=fncAbrirObjeto('frmEspMestr',1)"/>
+</menu>
+</group>
+<!--  *** GRUPO MATERIAIS *** -->
+<group id="grMateriais" label="Materiais">
+<menu id="mnCLPROG" image="Classes.png" label="Cartão de Classes Progressivas" size="large">
+<button id="btAmigo" image="Amigo.png" label="Amigo" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Classes_Progressivas_Agrupadas\pdf\1. Amigo.pdf" onAction="fncOnAction"/>
+<button id="btComp" image="Companheiro.png" label="Companheiro" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Classes_Progressivas_Agrupadas\pdf\2. Companheiro.pdf" onAction="fncOnAction"/>
+<button id="btPesq" image="Pesquisador.png" label="Pesquisador" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Classes_Progressivas_Agrupadas\pdf\3. Pesquisador.pdf" onAction="fncOnAction"/>
+<button id="btExcur" image="Excursionista.png" label="Excurcionista" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Classes_Progressivas_Agrupadas\pdf\4. Excursionista.pdf" onAction="fncOnAction"/>
+<button id="btPion" image="Pioneiro.png" label="Pioneiro" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Classes_Progressivas_Agrupadas\pdf\5. Pioneiro.pdf" onAction="fncOnAction"/>
+<button id="btGuia" image="Guia.png" label="Guia" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Classes_Progressivas_Agrupadas\pdf\6. Guia.pdf" onAction="fncOnAction"/>
+</menu>
+<separator id="spSeparador12"/>
+<menu id="mnDESB" image="Clube.png" label="Desbravadores" size="large">
+<menu id="mnManuais" image="CLBLIVRO.png" label="Manuais">
+<button id="btAdm" image="Manual Admin.png" label="Manual Administrativo Clube de Desbravadores" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Manual Administrativo Clube de Desbravadores.pdf" onAction="fncOnAction"/>
+<menu id="mnManCl" image="CLASSEAGRUPADA.png" label="Manuais de Classes">
+<button id="btMAmigo" image="Classe_Amigo.png" label="Manual de Amigo" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Classes\Manual de Amigo.pdf" onAction="fncOnAction"/>
+<button id="btMComp" image="Classe_Companheiro.png" label="Manual de Companheiro" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Classes\Manual de Companheiro.pdf" onAction="fncOnAction"/>
+<button id="btMPesq" image="Classe_Pesquisador.png" label="Manual de Pesquisador" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Classes\Manual de Pesquisador.pdf" onAction="fncOnAction"/>
+<button id="btMExcur" image="Classe_Excursionista.png" label="Manual de Excurcionista" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Classes\Manual de Excursionista.pdf" onAction="fncOnAction"/>
+<button id="btMPion" image="Classe_Pioneiro.png" label="Manual de Pioneiro" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Classes\Manual de Pioneiro.pdf" onAction="fncOnAction"/>
+<button id="btMGuia" image="Classe_Guia.png" label="Manual de Guia" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Classes\Manual de Guia.pdf" onAction="fncOnAction"/>
+</menu>
+<menu id="mnManLeit" image="EstBbc.png" label="Livros Para Leitura (Requisitos)">
+<button id="btLCC" image="Caminho a Cristo.png" label="Caminho a Cristo" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro Caminho a Cristo.pdf" onAction="fncOnAction"/>
+<button id="btLNH" image="Nossa Herança.png" label="Nossa Herança" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro Nossa Herança.pdf" onAction="fncOnAction"/>
+<menu id="mnManHV" image="A Historia da Vida.png" label="A História da Vida">
+<button id="btLHV1" image="A Historia da Vida.png" label="Parte 1" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro A História Da Vida\Parte 1.pdf" onAction="fncOnAction"/>
+<button id="btLHV2" image="A Historia da Vida.png" label="Parte 2" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro A História Da Vida\Parte 2.pdf" onAction="fncOnAction"/>
+<button id="btLHV3" image="A Historia da Vida.png" label="Parte 3" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro A História Da Vida\Parte 3.pdf" onAction="fncOnAction"/>
+<button id="btLHV4" image="A Historia da Vida.png" label="Parte 4" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro A História Da Vida\Parte 4.pdf" onAction="fncOnAction"/>
+<button id="btLHV5" image="A Historia da Vida.png" label="Parte 5" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro A História Da Vida\Parte 5.pdf" onAction="fncOnAction"/>
+</menu>
+<menu id="mnManAM" image="Alem da Magia.png" label="Além da Magia">
+<button id="btLAM1" image="Alem da Magia.png" label="Parte 1" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro Além da Magia\Parte 1.pdf" onAction="fncOnAction"/>
+<button id="btLAM2" image="Alem da Magia.png" label="Parte 2" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro Além da Magia\Parte 2.pdf" onAction="fncOnAction"/>
+<button id="btLAM3" image="Alem da Magia.png" label="Parte 3" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro Além da Magia\Parte 3.pdf" onAction="fncOnAction"/>
+<button id="btLAM4" image="Alem da Magia.png" label="Parte 4" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro Além da Magia\Parte 4.pdf" onAction="fncOnAction"/>
+<button id="btLAM5" image="Alem da Magia.png" label="Parte 5" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro Além da Magia\Parte 5.pdf" onAction="fncOnAction"/>
+</menu>
+<menu id="mnManBM" image="Nos Bastidores da mídia.png" label="Nos Bastidores da Mídia">
+<button id="btLABM1" image="Nos Bastidores da mídia.png" label="Parte 1" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro Nos Bastidores da Mídia\Parte 1.pdf" onAction="fncOnAction"/>
+<button id="btLBM2" image="Nos Bastidores da mídia.png" label="Parte 2" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro Nos Bastidores da Mídia\Parte 2.pdf" onAction="fncOnAction"/>
+<button id="btLBM3" image="Nos Bastidores da mídia.png" label="Parte 3" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Manuais\Leitura\Livro Nos Bastidores da Mídia\Parte 3.pdf" onAction="fncOnAction"/>
+</menu>
+</menu>
+</menu>
+<menu id="mnProj" imageMso="ArrangeByModifiedDate" label="Projetos">
+<menu id="mnMCalebe" image="Calebe.png" label="Missão Calebe">
+<button id="btMCinfo" image="info.png" label="Info sobre Missão Calebe" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Projetos\Missao_Calebe.pdf" onAction="fncOnAction"/>
+</menu>
+<menu id="mnPLIGR" image="igreja.png" label="Plantio de Igrejas">
+<button id="btPLIGR" image="info.png" label="info sobre Plantio de Igrejas" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Projetos\Plantio_de_Igrejas.pdf" onAction="fncOnAction"/>
+</menu>
+<menu id="mnQBDSIL" image="Q.SIL.png" label="Quebrando o Silencio">
+<button id="btQBDSIL" image="info.png" label="info sobre Quebrando o Silencio" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Projetos\Quebrando_Silencio.pdf" onAction="fncOnAction"/>
+</menu>
+<menu id="mnRR1" image="RREF.png" label="Reavivamento e Reforma 1">
+<button id="btRR1" image="info.png" label="Info sobre Reavivamento e Reforma 1" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Projetos\Reavivamento_e_Reforma.pdf" onAction="fncOnAction"/>
+</menu>
+<menu id="mnRR2" image="RREF.png" label="Reavivamento e Reforma 2">
+<button id="btRR2" image="info.png" label="info Reavivamento e Reforma 2" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Projetos\Reavivamento_e_Reforma 2.pdf" onAction="fncOnAction"/>
+</menu>
+<menu id="mnVPV" image="VIDAPVIDA.png" label="Vidas Por Vidas">
+<button id="btVPV" image="info.png" label="info sobre Vidas Por Vidas" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Projetos\Vidas_Por_Vidas.pdf" onAction="fncOnAction"/>
+</menu>
+</menu>
+<menu id="mnCargos" image="Cargos.png" label="Cargos">
+<button id="btCRGCAP" image="manager.png" label="Capelão do Clube" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\Capelao_do_Clube.pdf" onAction="fncOnAction"/>
+<button id="btCRGCUDD" image="manager.png" label="Capitao de Unidade" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\Capitao_de_Unidade.pdf" onAction="fncOnAction"/>
+<button id="btCRGCA" image="manager.png" label="Conselheiro Associado" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\Conselheiro_Associado.pdf" onAction="fncOnAction"/>
+<button id="btCRGCOUN" image="manager.png" label="Conselheiro de Unidade" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\Conselheiro_de_Unidade.pdf" onAction="fncOnAction"/>
+<button id="btCRGCOR" image="manager.png" label="Coordenadores e Regionais" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\Coordenadores_e_Regionais.pdf" onAction="fncOnAction"/>
+<button id="btCRGDADM" image="manager.png" label="Diretor Administrativo" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\Diretor_Administrativo.pdf" onAction="fncOnAction"/>
+<button id="btCRGDRCLB" image="manager.png" label="Diretor do Clube" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\Diretor_do_Clube.pdf" onAction="fncOnAction"/>
+<button id="btCRGDRASS" image="manager.png" label="Diretores Associados" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\Diretores_Associados.pdf" onAction="fncOnAction"/>
+<button id="btCRGINST" image="manager.png" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\Instrutores.pdf" label="Instrutores" onAction="fncOnAction"/>
+<button id="btCRGSECR" image="manager.png" label="Secretario de Unidade" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\Secretario_de_Unidade.pdf" onAction="fncOnAction"/>
+<button id="btCRGSECCLB" image="manager.png" label="Secretario do Clube" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\Secretario_do_Clube.pdf" onAction="fncOnAction"/>
+<button id="btCRGTES" image="manager.png" label="Tesoureiro do Clube" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Cargos\TESOUREIRO DO CLUBE.pdf" onAction="fncOnAction"/>
+</menu>
+<menu id="mnHistorias" image="acordo.ico" label="Histórias">
+<button id="btHISTCRO" image="manager.png" label="História Cronológica dos Desbravadores" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Histórias\História_Cronologica_dos_Desbravadores.pdf" onAction="fncOnAction"/>
+<button id="btHISTDES" image="manager.png" label="História dos Desbravadores" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Histórias\Historia_dos_Desbravadores.pdf" onAction="fncOnAction"/>
+</menu>
+<menu id="mnOutros" image="Pedidos.png" label="Outros">
+<menu id="mnJogral" imageMso="GroupReviewCompare" label="Jograis">
+<button id="btJogral1" imageMso="GroupReviewCompare" label="Jograis 1" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Jogral\Jograis 1.pdf" onAction="fncOnAction"/>
+<button id="btJogral2" imageMso="GroupReviewCompare" label="Jograis 2" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Jogral\Jograis 2.pdf" onAction="fncOnAction"/>
+<button id="btJogral3" imageMso="GroupReviewCompare" label="Jograis 3" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Jogral\Jograis 3.pdf" onAction="fncOnAction"/>
+<button id="btJogral4" imageMso="GroupReviewCompare" label="Jograis 4" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Jogral\Jograis 4.pdf" onAction="fncOnAction"/>
+<button id="btJogral5" imageMso="GroupReviewCompare" label="Jograis 5" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Jogral\Jograis 5.pdf" onAction="fncOnAction"/>
+</menu>
+<button id="btinsignia" image="Insignia.png" label="Insígnia de Excelencia" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Insignia_de_Excelencia.pdf" onAction="fncOnAction"/>
+<button id="btMatCmp" image="barraca.png" label="Material de Campo" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Material_de_Campo.pdf" onAction="fncOnAction"/>
+<button id="btEmblemas" image="Clube.png" label="Emblemas dos Desbravadores" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Emblemas_dos_Desbravadores.pdf" onAction="fncOnAction"/>
+<button id="btCuriosidade1" image="Clube.png" label="Curiosidades Sobre Clube de Desbravadores" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Curiosidades_Sobre_Clube_de_Desbravadores.pdf" onAction="fncOnAction"/>
+<button id="btFilosofia" image="ideais.png" label="Filosofia dos Desbravadores" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Filosofia_dos_Desbravadores.pdf" onAction="fncOnAction"/>
+<button id="btRegulamento" image="ideais.png" label="Regulamento de Uniformes MDA 2020" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Regulamento_de_Uniformes_MDA_2020.pdf" onAction="fncOnAction"/>
+<button id="btObjetivo" image="ideais.png" label="Objetivo dos Desbravadores" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Objetivo_dos_Desbravadores.pdf" onAction="fncOnAction"/>
+</menu>
+<menu id="mnMEspecialidades" image="Especialidades.png" label="Matérias de Especialidades">
+<button id="btMEADRA" image="ADRA.png" label="ADRA" onAction="=fncAbrirObjeto('frmMatEspADRA',1)"/>
+<button id="btMEAM" image="AM.png" label="Artes e Habilidades Manuais" onAction="=fncAbrirObjeto('frmMatEspAHM',1)"/>
+<button id="btMEAA" image="AA.png" label="Atividades Agrícolas e Afins" onAction="=fncAbrirObjeto('frmMatEspAA',1)"/>
+<button id="btMEAMC" image="AMC.png" label="Atividades Missionárias e Comunitárias" onAction="=fncAbrirObjeto('frmMatEspAM',1)"/>
+<button id="btMEAP" image="AP.png" label="Atividades Profissionais" onAction="=fncAbrirObjeto('frmMatEspAP',1)"/>
+<button id="btMEAR" image="AR.png" label="Atividades Recreativas" onAction="=fncAbrirObjeto('frmMatEspAR',1)"/>
+<button id="btMECS" image="CS.png" label="Ciência e Saúde" onAction="=fncAbrirObjeto('frmMatEspCS',1)"/>
+<button id="btMEEN" image="EN.png" label="Estudo da Natureza" onAction="=fncAbrirObjeto('frmMatEspEN',1)"/>
+<button id="btMEHD" image="HD.png" label="Habilidades Domésticas" onAction="=fncAbrirObjeto('frmMatEspHD',1)"/>
+</menu>
+</menu>
+<separator id="spSeparador16"/>
+<menu id="mnJA" image="JA.png" label="JA" size="large">
+<button id="btATVC" image="Vidas por vidas.png" label="Atividades Comunitarias" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\JA\Atividades_Comunitarias.pdf" onAction="fncOnAction"/>
+</menu>
+</group>
+<!--  *** GRUPO ATIVIDADES*** -->
+<group id="grATIVIDADES" label="Atividades">
+<button id="btANMES" image="ANIVMES.png" label="Aniversariantes do Mês" size="large" onAction="=fncAbrirObjeto('frmAniversariantes',1)"/>
+<separator id="spSeparador1"/>
+<button id="btAGEND" imageMso="FunctionsDateTimeInsertGallery" label="Agendamento do Clube" size="large" onAction="=fncAbrirObjeto('frmAgendamento',1)"/>
+<separator id="spSeparador2"/>
+<menu id="mnRelatATV" image="Relatorio.png" label="Relatórios" size="large">
+<button id="btRAGCL" imageMso="FunctionsDateTimeInsertGallery" label="Agendamento do Clube" onAction="fncOnAction"/>
+</menu>
+</group>
+<!--  *** GRUPO SITES *** -->
+<group id="grSites" label="Sites e Blog's">
+<button id="btSite" image="Sites.png" label="Sites e Blog's" size="large" onAction="=fncAbrirObjeto('frmSitesBlogs',1)"/>
+</group>
+<!--  *** GRUPO CLOSE*** -->
+<group id="grClose" label="Fechar">
+<button id="btClose" image="shutdown.png" label="Encerrar Aplicação" size="large" onAction="=fncAbrirObjeto('frmClose',1)"/>
+</group>
+<!--  *** GRUPO INFO *** -->
+<group id="griNFO" label="Info">
+<button id="btQSOMOS" image="Quem Somos.png" label="Quem Somos?" size="large" onAction="=fncAbrirObjeto('frmQuemSomos',1)"/>
+<button id="btSobre" image="info.png" label="Sobre" size="large" onAction="=fncAbrirObjeto('frmSobre',1)"/>
+</group>
+</tab>
+<!--  ***FIM DA GUIA MENU INICIAL*** -->
+<!--  *** GUIA TESOURARIA *** -->
+<tab id="guiaTESOURARIA" label="TESOURARIA">
+<!--  *** GRUPO DASHBOARD *** -->
+<group id="grDash4" label="Dashboard">
+<button id="btDash2" image="Dashboard.png" label="Dashboard" size="large" onAction="fncOnAction"/>
+<separator id="spSeparador029"/>
+<menu id="mnTabelas" image="configuracoes.png" size="large" label="Tabelas">
+<button id="btFornecTes" image="fornecedor.png" label="Fornecedores" onAction="=fncAbrirObjeto('frmFornecedor',1)"/>
+<button id="btRec.DespT" image="Rec.Desp.png" label="Receita e Despesa" onAction="=fncAbrirObjeto('Formulario de Receitas/Despesas',1)"/>
+</menu>
+</group>
+<!--  *** GRUPO LANÇAMENTO *** -->
+<group id="grLançamento" label="Lançamentos">
+<menu id="mnLançamento" imageMso="InternationalCurrency" size="large" itemSize="normal" label="Lançamento">
+<button id="btEntrada" imageMso="GroupTrack" label="Entrada" onAction="=fncAbrirObjeto('frmEntrada',1)"/>
+<button id="btSaida" imageMso="PreviousUnread" label="Saida" onAction="=fncAbrirObjeto('frmSaida',1)"/>
+</menu>
+<separator id="spSeparador29"/>
+<splitButton id="sbtCaixa" size="large">
+<menu itemSize="normal" label="Caixa">
+<button id="btCaixa" image="CX.png" label="Caixa" visible="true" onAction="fncOnAction"/>
+<button id="btAbCaixa" label="Abertura de Caixa" onAction="=fncAbrirObjeto('frmAbCaixa',1)" imageMso="GroupBackgroundRemovalMode" supertip="Clique para fazer abertura de caixa."/>
+<button id="btFCaixa" label="Fecho de Caixa" onAction="=fncAbrirObjeto('frmFCaixa',1)" imageMso="ControlPropertySecondaryFieldBindingMenu" supertip="Clique para o fechamento de caixa."/>
+<button id="btSldCaixa" label="Saldo de Caixa" onAction="=fncAbrirObjeto('frmSaldoCaixa',1)" imageMso="ViewCumulativeCostShow"/>
+</menu>
+</splitButton>
+</group>
+<!--  *** GRUPO RELATORIO *** -->
+<group id="grRelatorio" label="Relatórios e Balancetes">
+<menu id="mnBalanc" image="extrato.jpg" label="Balancetes" size="large">
+<button id="btBalG" image="venda1.png" label="Geral" onAction="=fncAbrirObjeto('Relatorio Tesouraria',2)"/>
+<button id="btBdeb" imageMso="GroupTrack" label="Entrada" onAction="=fncAbrirObjeto('rltEntrada',2)"/>
+<button id="btEntrdbv" imageMso="GroupTrack" label="Entrada por Desbravador" onAction="=fncAbrirObjeto('rltEntrPDbv',2)"/>
+<button id="btBCred" imageMso="PreviousUnread" label="Saída" onAction="=fncAbrirObjeto('rltSaida',2)"/>
+<button id="btSaiForn" imageMso="PreviousUnread" label="Saída por Fornecedor" onAction="=fncAbrirObjeto('rltSaiPForn',2)"/>
+
+</menu>
+<separator id="spSeparador007"/>
+<menu id="mnRelat" image="Relatorio.png" label="Relatórios" size="large">
+<button id="btRCaixa" image="CX.png" label="Relatório de Caixa" onAction="fncOnAction"/>
+</menu>
+</group>
+</tab>
+<!--  ***FIM DA GUIA TESOURARIA*** -->
+<!--  *** GUIA SECRETARIA *** -->
+<tab id="guiaSECRETARIA" label="SECRETARIA">
+<!--  *** GRUPO DASHBOARD *** -->
+<group id="grDash3" label="Dashboard">
+<button id="btDash3" image="Dashboard.png" label="Dashboard" size="large" onAction="fncOnAction"/>
+</group>
+<!--  *** GRUPO CADASTROSS*** -->
+<group id="grCadastrosS" label="Cadastros">
+<menu id="mnCadastroS" image="cadastro28.png" label="Cadastros" size="large">
+<button id="btDesbrS" image="desbr.png" label="Desbravador" onAction="=fncAbrirObjeto('Formulario de Desbravador',1)"/>
+<button id="btUsuarioS" image="login.png" label="Usuário" onAction="=fncAbrirObjeto('frmCadUser',1)"/>
+<button id="btClubeS" image="Clube.png" label="Clube" onAction="=fncAbrirObjeto('Formulario de Clube',1)"/>
+<button id="btCadAssocS" image="Associação.png" label="Associação" onAction="=fncAbrirObjeto('Formulario de Associação',1)"/>
+<button id="btDestritoS" image="Destrito.png" label="Destrito" onAction="=fncAbrirObjeto('Formulario Destrito',1)"/>
+<button id="btRegiãoS" image="Região.png" label="Região" onAction="=fncAbrirObjeto('frmRegiao',1)"/>
+<button id="btCargosS" image="Cargos.png" label="Cargos" onAction="=fncAbrirObjeto('frmCargos',1)"/>
+<button id="btUniãoS" image="União.png" label="União" onAction="=fncAbrirObjeto('Formulario de União',1)"/>
+<button id="btUnidadeS" image="Unidade.png" label="Unidade" onAction="=fncAbrirObjeto('Formulario de Unidade',1)"/>
+<button id="btClassesS" image="Classes.png" label="Classes" onAction="=fncAbrirObjeto('Classes',1)"/>
+</menu>
+</group>
+<!--  *** GRUPO CANTINHO DE UNIDADES *** -->
+
+<group id="grCUNID" 
+label="Cantinho de Unidades">
+
+<button id="btCUNID"
+ image="Programa.png"
+ label="Controle Frequência"
+ size="large" onAction="=fncAbrirObjeto('Cantinho de Unidade',1)"/>
+
+<separator id="spSeparador10"/>
+
+<button id="btDBVDTQ" 
+image="dbvpremiado.png"
+label="Desbravador Premiado" 
+size="large" onAction="=fncAbrirObjeto('frmDesbr_Destaque',1)"/>
+
+<separator id="spSeparador101"/>
+
+<button id="btUNIDDTQ" 
+image="planing.png"
+label="Unidade Destaque" 
+size="large" onAction="=fncAbrirObjeto('frmUnid_Destaque',1)"/>
+
+<separator id="spSeparador102"/>
+
+<menu id="mnReun" 
+image="GRUser.png" 
+label="Reuniões" 
+size="large">
+
+<button id="btRDir" 
+image="suporte_tecnico.png" 
+label="Reunião de Diretoria" 
+onAction="=fncAbrirObjeto('frmReunDir',1)"/>
+
+<button id="btRReg" 
+image="GRUser.png" 
+label="Reunião Regular do Clube" 
+onAction="=fncAbrirObjeto('frmReunReg',1)"/>
+
+</menu>
+
+</group>
+
+
+<!--  *** GRUPO RELATORIO *** -->
+
+<group id="grRelatCUNID" 
+label="Relatórios, Fichas e Listagens">
+
+<menu id="mnCUNID" 
+image="Relatorio.png" 
+label="Relatórios" 
+size="large">
+
+     <button id="btRCUNID" 
+     image="GRUser.png" 
+     label="Cantinho de Unidade" 
+     onAction="=fncAbrirObjeto('Relatorio Assiduidade',2)"/>
+ 
+     <button id="btRUnidDtq" 
+     image="Quem Somos.png" 
+     label="Unidade Destaque" 
+     onAction="=fncAbrirObjeto('rltUnidDestaque',2)"/>
+
+<menu id="mnConcBB1" 
+image="EstBbc.png" 
+label="Concurso Biblico" >
+
+
+<button id="btRCBBME" 
+image="Relatorio.png" 
+label="Pontuação Por Mês" 
+onAction="=fncAbrirObjeto('rltPontPmes',2)"/>
+
+<button id="btRCBBUN" 
+image="Relatorio.png" 
+label="Pontuação Por Unidade" 
+onAction="=fncAbrirObjeto('rltPontABUn',2)"/>
+
+</menu>
+
+<button id="btRTrimDbv" 
+image="secretarel.png" 
+label="Relatório Trimestral do Clube" 
+onAction="=fncAbrirObjeto('frmIntrTrimestre',1)"/>
+
+
+</menu>
+
+<separator id="spList"/>
+
+<menu 
+id="mnFichas" 
+imageMso="AccessListContacts" 
+label="Fichas" 
+size="large">
+
+<button 
+id="btFchCLB" 
+image="Clube.png" 
+label="Ficha de Clube" 
+onAction="=fncAbrirObjeto('ReportClube',2)"/>
+
+<button 
+id="btFchDBV"
+image="DBV.png" 
+label="Ficha de Desbravadores" 
+onAction="=fncAbrirObjeto('ReportFchDBV',2)"/>
+
+</menu>
+
+<separator id="spList0"/>
+
+<menu id="mnListagen" 
+image="controle.png" 
+label="Listagens" 
+size="large">
+
+<button id="btListDbv" 
+image="DBV.PNG" 
+label="Desbravadores"
+onAction="=fncAbrirObjeto('ReportDBV',2)"/>
+
+</menu>
+
+</group>
+
+<!--  *** GRUPO FORMULARIOS *** -->
+
+<group id="grFormularios" 
+label="Formulários">
+
+<menu id="mnFormCad" 
+image="Funcionarios.png" 
+label="Formulários de Cadastro" 
+size="large">
+
+<button id="btCadDesbravador" 
+image="Desbr.png" 
+label="Cadastro Desbravador"
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Ficha_de_Inscrição_Desbr.pdf" 
+onAction="fncOnAction"/>
+
+<button id="btCADCLB" 
+image="Clube.png" 
+label="Cadastro de Clube" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Cadastro_do_Clube.pdf" 
+onAction="fncOnAction"/>
+
+</menu>
+
+<separator id="spSeparador9"/>
+
+<menu id="mnFormProg" 
+imageMso="PageSettings" 
+label="Formulários de Programas" 
+size="large">
+
+<button id="btATV" 
+image="calendar.ico" 
+label="Atividades Mensais" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Planilha_de_Atividades_Mensais.pdf" 
+onAction="fncOnAction"/>
+
+<button id="btPROGAN" 
+image="Programas.png" 
+label="Programação Anual" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Planilha_do_Programa_Anual.pdf" 
+onAction="fncOnAction"/>
+
+</menu>
+
+<separator id="spSeparador8"/>
+
+<menu id="mnCTRL" 
+image="Patrimoneo.png" 
+label="Formulários de Controles" 
+size="large">
+
+<button id="btCTRPA" 
+image="Patrimoneo.png" 
+label="Controle de Patrimóneo" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Controle_de_Patrimônio.pdf" 
+onAction="fncOnAction"/>
+
+<button id="btCTRIND" 
+image="fornecedor.png" 
+label="Registo de Progresso Individual" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Registo_Individual.pdf" 
+onAction="fncOnAction"/>
+
+<button id="btFCHIND" 
+image="manager.png" 
+label="Ficha Financeira Individual" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Ficha_Financeira_individual.pdf" 
+onAction="fncOnAction"/>
+
+<button id="btCTRBBT" 
+imageMso="DataTypeLookup" 
+label="Controle de Biblioteca" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Controle de Biblioteca.pdf" 
+onAction="fncOnAction"/>
+
+</menu>
+
+<separator id="spSeparador30"/>
+
+<menu id="mnAvaliacoes" 
+image="avaliacoes.png" 
+label="Avaliações" 
+size="large">
+
+<button id="btACONS" 
+image="manager.png" 
+label="Avaliação de Conselheiro" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\AVALIAÇÃO DO CONSELHEIRO.pdf" 
+onAction="fncOnAction"/>
+
+<button id="btCTRFREQ" 
+image="manager.png" 
+label="Avaliação do Desbravador (Assiduidade)" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Avaliação do Desbravador.pdf" 
+onAction="fncOnAction"/>
+
+</menu>
+
+<separator id="spSeparador15"/>
+
+<menu id="mnFormRelat" 
+image="Relatorio.png" 
+label="Relatórios" 
+size="large">
+
+<button id="btRSUNDD" 
+image="manager.png" 
+label="Relatório do Secretário de Unidade" tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\RELATÓRIO DO SECRETÁRIO DE UNIDADE.pdf" 
+onAction="fncOnAction"/>
+
+<button id="btRPRAC" 
+image="barraca.png" 
+label="Relatório Pré-Acampamento" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\RELATÓRIO PRÉ-ACAMPAMENTO.pdf" 
+onAction="fncOnAction"/>
+
+<button id="btRMensal" 
+imageMso="CreateReportFromWizard" 
+label="Relatório Mensal do Clube" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Relatorio Mensal.pdf" 
+onAction="fncOnAction"/>
+
+</menu>
+
+<separator id="spSeparador31"/>
+
+<menu id="mnMODEST" 
+imageMso="SignatureShow" 
+label="Declaração Estudante" 
+size="large">
+
+<button id="btMOD1" 
+image="Programas.png" 
+label="Modelo 1" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Modelo Declaração Estudante\Mod01.docx" 
+onAction="fncOnAction"/>
+
+<button id="btMOD2" 
+image="Programas.png" 
+label="Modelo 2" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Modelo Declaração Estudante\Mod02.docx" 
+onAction="fncOnAction"/>
+
+<button id="btMOD3" 
+image="Programas.png" 
+label="Modelo 3" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Modelo Declaração Estudante\Mod03.docx" 
+onAction="fncOnAction"/>
+
+</menu>
+
+<separator id="spSeparador32"/>
+
+<menu id="mnOutrosMod" 
+imageMso="NewLocalNotebook" 
+label="Outros Modelos"
+size="large">
+
+<menu id="mnOutrosMod1" 
+image="controle.png" 
+label="Pedidos">
+
+<button id="btPddMat" 
+image="Programas.png" 
+label="Pedido de Materiais" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Ficha de Pedido de Material.pdf" 
+onAction="fncOnAction"/>
+
+<button id="btPddTrf" 
+imageMso="PersonaAddToContactsMenu" 
+label="Pedido de Transferência" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Solicitação de Transferência.pdf" 
+onAction="fncOnAction"/>
+
+</menu>
+
+<button id="btFchAnot" 
+image="Programas.png" 
+label="Ficha de Anotações de Secretaria" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Anotações de Secretaria.pdf" 
+onAction="fncOnAction"/>
+
+<button id="btAplDisc" 
+image="Programas.png" 
+label="Aplicabilidade Disciplinar do Clube" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Aplicabilidade Disciplinar do Clube.pdf" 
+onAction="fncOnAction"/>
+
+<button id="btASaida" 
+image="Programas.png" 
+label="Autorização de Saida" 
+tag="C:\Users\USER\OneDrive\Ambiente de Trabalho\SGD\Dados\Materiais\Desbravadores\Modelos da Secretaria\Autorização de Saida.pdf" 
+onAction="fncOnAction"/>
+
+</menu>
+
+</group>
+
+</tab>
+
+
+<!--  ***FIM DA GUIA SECRETARIA*** -->
+
+<!--  *** GUIA CONFIG *** -->
+<tab id="guiaCONFIG" label="CONFIGURAÇÕES">
+
+<!--  *** GRUPO Usuários *** -->
+<group id="grUsuários"
+ label="Segurança">
+
+<button id="btUserlog"
+ image="fornecedor.png" 
+label="Usuário Logado"
+ size="large" onAction="=fncAbrirObjeto('frmUserLog',1)"/>
+
+<separator id="spSeparador20"/>
+
+<button id="btlogOff" 
+image="LogOff.png" 
+label="LogOff" 
+size="large" 
+onAction="fncOnAction"/>
+
+<separator id="spSeparador21"/>
+
+<button id="btRestricoes" 
+imageMso="Private" 
+label="Restrições" 
+size="large" 
+onAction="=fncAbrirObjeto('frmControleRestricao',1)"/>
+
+<separator id="spSeparador22"/>
+
+<button id="btGrUser" 
+image="GRUser.png" 
+label="Grupos de Usuários" 
+size="large" 
+onAction="=fncAbrirObjeto('frm_Grupos',1)"/>
+
+<separator id="spSeparador23"/>
+
+<button id="btUser" 
+image="CadUser.png" 
+label="Cadastro de Usuário" 
+size="large" 
+onAction="=fncAbrirObjeto('frmCadUser',1)"/>
+
+<separator id="spSeparador24"/>
+
+<button id="btASenha" 
+image="alterar_senha.png" 
+label="Alterar Senha" 
+size="large" 
+onAction="fncOnAction"/>
+
+</group>
+
+
+
+
+</tab>
+
+<!--  ***FIM DA GUIA CONFIG*** -->
+
+</tabs>
+
+</ribbon>
+
+<!--  *** BACKSTAGE 2013/1016 *** -->
+<backstage onShow="fncOnShowBackstage">
+<tab idMso="TabInfo" visible="false"/>
+<tab idMso="TabOfficeStart" visible="false"/>
+<tab idMso="TabRecent" visible="false"/>
+<button idMso="FileSave" visible="false"/>
+<tab idMso="TabSave" visible="false"/>
+<tab idMso="TabPrint" visible="false"/>
+<button idMso="FileCloseDatabase" visible="false"/>
+<tab idMso="TabHelp" visible="false"/>
+<button idMso="ApplicationOptionsDialog" visible="false"/>
+
+<button 
+id="btBackup" 
+image="backup.png" 
+label="Backup" 
+onAction="fncOnAction"/>
+
+<button 
+id="btBCKON" 
+image="backuponline.png" 
+label="Backup Online" 
+onAction="fncOnAction"/>
+
+<button 
+id="btGGBCK" 
+image="Google-Backup-and-Sync.png" 
+label="Google Backup" 
+onAction="fncOnAction"/>
+
+<button id="btRECBCK" 
+image="recuperarbackup.png" 
+label="Recuperar Backup" 
+onAction="fncOnAction"/>
+
+
+
+
+<button 
+id="btmportDD" 
+image="importar-128x128.png" 
+label="Importar Dados" 
+onAction="fncOnAction"/>
+
+<button 
+id="ImportExcel" 
+label="Importar Excel" 
+image="excel.png" 
+onAction="fncOnAction"/>
+
+<button 
+id="ImportAccess" 
+label="Importar Access" 
+image="access.png" 
+onAction="fncOnAction"/>
+
+
+<button
+ id="ImportOdbcDatabase" 
+image="importarversaoantiga128x128.png" 
+label="Importar Versão Antiga" 
+onAction="fncOnAction"/>
+
+
+<button 
+id="btIdioma" 
+imageMso="HangulHanjaConversion" 
+label="Alterar Idioma" 
+onAction="=fncAbrirObjeto('frmConfig',1)"/>
+
+
+
+</backstage>
+</customUI>
