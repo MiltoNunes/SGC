@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Relatórios Financeiros - Tesouraria{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-chart-line text-primary me-2"></i>
+            Relatórios Financeiros
+        </h1>
+        <p class="text-muted">Análises e relatórios da situação financeira do clube</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="btn-group">
+            <button class="btn btn-success" onclick="window.print()" title="Imprimir Relatório">
+                <i class="fas fa-print me-2"></i>Imprimir
+            </button>
+            <button class="btn btn-info" onclick="exportToExcel()" title="Exportar para Excel">
+                <i class="fas fa-file-excel me-2"></i>Excel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Year Summary -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-calendar-alt me-2"></i>Resumo do Ano {{ current_year }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Mês</th>
+                                <th class="text-end">Receitas</th>
+                                <th class="text-end">Despesas</th>
+                                <th class="text-end">Saldo</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for month_data in monthly_data %}
+                            <tr>
+                                <td><strong>{{ month_data.month_name }}</strong></td>
+                                <td class="text-end text-success">R$ {{ "%.2f"|format(month_data.income) }}</td>
+                                <td class="text-end text-danger">R$ {{ "%.2f"|format(month_data.expenses) }}</td>
+                                <td class="text-end {% if month_data.balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                    <strong>R$ {{ "%.2f"|format(month_data.balance) }}</strong>
+                                </td>
+                                <td class="text-center">
+                                    {% if month_data.balance > 0 %}
+                                        <span class="badge bg-success">Positivo</span>
+                                    {% elif month_data.balance < 0 %}
+                                        <span class="badge bg-danger">Negativo</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Zerado</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-primary">
+                                <th>TOTAL</th>
+                                <th class="text-end text-success">
+                                    R$ {{ "%.2f"|format(monthly_data|sum(attribute='income')) }}
+                                </th>
+                                <th class="text-end text-danger">
+                                    R$ {{ "%.2f"|format(monthly_data|sum(attribute='expenses')) }}
+                                </th>
+                                <th class="text-end {% if (monthly_data|sum(attribute='balance')) >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                    <strong>R$ {{ "%.2f"|format(monthly_data|sum(attribute='balance')) }}</strong>
+                                </th>
+                                <th class="text-center">
+                                    {% set total_balance = monthly_data|sum(attribute='balance') %}
+                                    {% if total_balance > 0 %}
+                                        <span class="badge bg-success">Positivo</span>
+                                    {% elif total_balance < 0 %}
+                                        <span class="badge bg-danger">Negativo</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Equilibrado</span>
+                                    {% endif %}
+                                </th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Breakdown -->
+{% if category_breakdown %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-arrow-up me-2"></i>Receitas por Categoria
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for item in category_breakdown %}
+                    {% if item.category.category_type == 'income' %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <span class="badge me-3" style="background-color: {{ item.category.color }}; min-width: 20px; height: 20px;"></span>
+                            <span>{{ item.category.name }}</span>
+                        </div>
+                        <span class="fw-bold text-success">R$ {{ "%.2f"|format(item.total) }}</span>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if not (category_breakdown | selectattr("category.category_type", "equalto", "income") | list) %}
+                <div class="text-center py-3">
+                    <i class="fas fa-chart-pie text-muted fa-2x mb-2"></i>
+                    <p class="text-muted">Nenhuma receita registrada</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-arrow-down me-2"></i>Despesas por Categoria
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for item in category_breakdown %}
+                    {% if item.category.category_type == 'expense' %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <span class="badge me-3" style="background-color: {{ item.category.color }}; min-width: 20px; height: 20px;"></span>
+                            <span>{{ item.category.name }}</span>
+                        </div>
+                        <span class="fw-bold text-danger">R$ {{ "%.2f"|format(item.total) }}</span>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if not (category_breakdown | selectattr("category.category_type", "equalto", "expense") | list) %}
+                <div class="text-center py-3">
+                    <i class="fas fa-chart-pie text-muted fa-2x mb-2"></i>
+                    <p class="text-muted">Nenhuma despesa registrada</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Sem dados para relatório</h5>
+                    <p class="text-muted">Registre algumas transações para gerar relatórios detalhados.</p>
+                    <a href="{{ url_for('transaction_new') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Registrar Transação
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Report Footer -->
+<div class="row mt-4 no-print">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <strong>Relatório gerado em:</strong><br>
+                        <span class="text-muted">{{ date.today().strftime('%d/%m/%Y às %H:%M') }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Período:</strong><br>
+                        <span class="text-muted">Janeiro a Dezembro {{ current_year }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Total de Categorias:</strong><br>
+                        <span class="text-muted">{{ category_breakdown|length }} categorias ativas</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Sistema:</strong><br>
+                        <span class="text-muted">Clube de Desbravadores</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .no-print, .btn, .card-header, nav {
+        display: none !important;
+    }
+    
+    .card {
+        border: 1px solid #dee2e6 !important;
+        box-shadow: none !important;
+    }
+    
+    .table {
+        font-size: 12px;
+    }
+    
+    .badge {
+        background-color: #000 !important;
+        color: #fff !important;
+    }
+}
+</style>
+
+<script>
+function exportToExcel() {
+    alert('Funcionalidade de exportação para Excel em desenvolvimento');
+}
+</script>
+{% endblock %}

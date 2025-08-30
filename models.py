@@ -157,3 +157,54 @@ class CeremonyCandidate(db.Model):
     # Relationships
     ceremony = relationship("Ceremony", back_populates="candidates")
     member = relationship("Member", back_populates="ceremony_candidates")
+
+class FinancialCategory(db.Model):
+    """Model for financial transaction categories"""
+    __tablename__ = 'financial_categories'
+    
+    id = db.Column(Integer, primary_key=True)
+    name = db.Column(String(100), nullable=False, unique=True)
+    category_type = db.Column(String(20), nullable=False)  # 'income', 'expense'
+    description = db.Column(Text)
+    color = db.Column(String(7))  # Hex color code
+    active = db.Column(Boolean, default=True)
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    transactions = relationship("Transaction", back_populates="category")
+
+class Transaction(db.Model):
+    """Model for financial transactions"""
+    __tablename__ = 'transactions'
+    
+    id = db.Column(Integer, primary_key=True)
+    description = db.Column(String(200), nullable=False)
+    amount = db.Column(db.Numeric(10, 2), nullable=False)
+    transaction_type = db.Column(String(20), nullable=False)  # 'income', 'expense'
+    category_id = db.Column(Integer, ForeignKey('financial_categories.id'), nullable=False)
+    transaction_date = db.Column(Date, nullable=False, default=date.today)
+    payment_method = db.Column(String(50))  # 'cash', 'check', 'transfer', 'card'
+    reference_number = db.Column(String(50))  # Check number, receipt number, etc.
+    member_id = db.Column(Integer, ForeignKey('members.id'))  # Optional: who made the transaction
+    notes = db.Column(Text)
+    created_by = db.Column(Integer, ForeignKey('members.id'), nullable=False)
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    category = relationship("FinancialCategory", back_populates="transactions")
+    member = relationship("Member", foreign_keys=[member_id])
+    created_by_member = relationship("Member", foreign_keys=[created_by])
+
+class SystemConfig(db.Model):
+    """Model for system configuration settings"""
+    __tablename__ = 'system_config'
+    
+    id = db.Column(Integer, primary_key=True)
+    config_key = db.Column(String(100), nullable=False, unique=True)
+    config_value = db.Column(Text)
+    config_type = db.Column(String(20), default='string')  # 'string', 'number', 'boolean', 'json'
+    description = db.Column(Text)
+    category = db.Column(String(50), default='general')  # 'general', 'club', 'finance', 'reports'
+    is_public = db.Column(Boolean, default=False)  # Can be viewed by non-admin users
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+    updated_at = db.Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

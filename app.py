@@ -33,5 +33,11 @@ with app.app_context():
     import models  # noqa: F401
     db.create_all()
 
+# Add template context processor for common variables
+@app.context_processor
+def inject_date():
+    from datetime import date
+    return {'date': date}
+
 # Import routes after app creation
 import routes  # noqa: F401

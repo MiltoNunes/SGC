@@ -67,3 +67,38 @@ Preferred communication style: Simple, everyday language.
 - **Flask debug mode**: Development server with auto-reload capability
 
 The application is designed to be deployment-ready for platforms like Replit, with environment variable configuration and database flexibility supporting both development and production environments.
+
+## Recent Changes
+
+### Financial Management System Implementation (August 2025)
+- **Financial Transaction Management**: Added comprehensive system for tracking club income and expenses
+- **Financial Categories**: Implemented categorization system with predefined income/expense categories (Dízimos, Ofertas, Material Didático, etc.)
+- **Financial Dashboard**: Created overview with balance summaries, recent transactions, and quick actions
+- **Financial Reports**: Built monthly breakdown reports and category analysis with print/export options
+- **Payment Methods**: Support for cash, check, transfer, and card payment tracking
+- **Member Integration**: Optional linking of transactions to specific members
+
+### System Configuration Module
+- **SystemConfig Model**: Added flexible configuration system for club settings
+- **Configuration Categories**: Organized settings into club, finance, reports, and general categories
+- **Default Initialization**: Automatic setup of basic club and financial configurations
+- **Administrative Interface**: Web-based configuration management panel
+
+### Database Schema Enhancements
+- **Transaction Model**: Complete financial transaction tracking with amounts, dates, categories, and payment methods
+- **FinancialCategory Model**: Categorization system with color coding and type classification
+- **Enhanced Relationships**: Proper foreign key relationships between financial models and existing member system
+- **Data Integrity**: Cascade options and constraints for financial data consistency
+
+### User Interface Improvements
+- **Financial Navigation**: Added Tesouraria dropdown menu with all financial functions
+- **Configuration Menu**: System configuration access through main navigation
+- **Template Organization**: Structured templates in finance/ and config/ directories
+- **Form Enhancements**: Advanced transaction forms with category filtering and member selection
+- **Responsive Design**: Mobile-friendly financial interfaces with Bootstrap 5 components
+
+### Technical Architecture Updates
+- **Route Organization**: Comprehensive financial routes with proper URL patterns
+- **Template Context**: Global date availability for all templates
+- **Error Handling**: Robust error management for financial operations
+- **Initialization Routes**: Automated setup for financial categories and system configuration

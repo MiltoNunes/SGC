@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Configurações do Sistema - Administração{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-cogs text-primary me-2"></i>
+            Configurações do Sistema
+        </h1>
+        <p class="text-muted">Personalize as configurações do clube de desbravadores</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <button class="btn btn-warning" onclick="location.reload()">
+            <i class="fas fa-sync-alt me-2"></i>Recarregar
+        </button>
+    </div>
+</div>
+
+{% if configs %}
+<form method="POST" action="{{ url_for('config_save') }}">
+    {% set config_dict = {} %}
+    {% for config in configs %}
+        {% set _ = config_dict.update({config.category: config_dict.get(config.category, []) + [config]}) %}
+    {% endfor %}
+    
+    {% for category, category_configs in config_dict.items() %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        {% if category == 'club' %}
+                            <i class="fas fa-users text-primary me-2"></i>Configurações do Clube
+                        {% elif category == 'finance' %}
+                            <i class="fas fa-coins text-success me-2"></i>Configurações Financeiras
+                        {% elif category == 'reports' %}
+                            <i class="fas fa-chart-bar text-info me-2"></i>Configurações de Relatórios
+                        {% else %}
+                            <i class="fas fa-cog text-secondary me-2"></i>Configurações Gerais
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for config in category_configs %}
+                        <div class="col-md-6 mb-3">
+                            <label for="config_{{ config.config_key }}" class="form-label">
+                                <strong>{{ config.config_key.replace('_', ' ').title() }}</strong>
+                                {% if config.description %}
+                                <br><small class="text-muted">{{ config.description }}</small>
+                                {% endif %}
+                            </label>
+                            
+                            {% if config.config_type == 'boolean' %}
+                                <select class="form-select" name="config_{{ config.config_key }}" id="config_{{ config.config_key }}">
+                                    <option value="true" {% if config.config_value == 'true' %}selected{% endif %}>Sim</option>
+                                    <option value="false" {% if config.config_value == 'false' %}selected{% endif %}>Não</option>
+                                </select>
+                            {% elif config.config_type == 'number' %}
+                                <input type="number" class="form-control" name="config_{{ config.config_key }}" 
+                                       id="config_{{ config.config_key }}" value="{{ config.config_value or '' }}">
+                            {% elif config.config_type == 'json' %}
+                                <textarea class="form-control" name="config_{{ config.config_key }}" 
+                                          id="config_{{ config.config_key }}" rows="3">{{ config.config_value or '' }}</textarea>
+                                <div class="form-text">Formato JSON válido</div>
+                            {% else %}
+                                <input type="text" class="form-control" name="config_{{ config.config_key }}" 
+                                       id="config_{{ config.config_key }}" value="{{ config.config_value or '' }}">
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    
+    <!-- Save Button -->
+    <div class="row">
+        <div class="col-12 text-end">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-save me-2"></i>Salvar Configurações
+            </button>
+        </div>
+    </div>
+</form>
+
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-center py-5">
+                    <i class="fas fa-cogs fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhuma configuração encontrada</h5>
+                    <p class="text-muted">As configurações do sistema ainda não foram inicializadas.</p>
+                    <a href="{{ url_for('initialize_financial_data') }}" class="btn btn-primary">
+                        <i class="fas fa-database me-2"></i>Inicializar Configurações
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Configuration Guide -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6><i class="fas fa-info-circle text-primary me-2"></i>Guia de Configurações</h6>
+                <div class="row">
+                    <div class="col-md-4">
+                        <p class="mb-2"><strong>Configurações do Clube:</strong></p>
+                        <ul class="small text-muted">
+                            <li><strong>Nome do Clube:</strong> Nome oficial do seu clube</li>
+                            <li><strong>Endereço:</strong> Localização física do clube</li>
+                            <li><strong>Telefone/Email:</strong> Dados de contato</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-2"><strong>Configurações Financeiras:</strong></p>
+                        <ul class="small text-muted">
+                            <li><strong>Início do Ano Financeiro:</strong> Mês de início (1-12)</li>
+                            <li><strong>Símbolo da Moeda:</strong> R$, USD$, etc.</li>
+                            <li><strong>Precisão Decimal:</strong> Casas decimais</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-2"><strong>Dicas Importantes:</strong></p>
+                        <ul class="small text-muted">
+                            <li>Sempre salve após fazer alterações</li>
+                            <li>Algumas mudanças podem exigir reinicialização</li>
+                            <li>Mantenha backups das configurações</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

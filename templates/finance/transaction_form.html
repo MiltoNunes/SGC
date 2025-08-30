@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if transaction %}Editar Transação{% else %}Nova Transação{% endif %} - Tesouraria
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-{% if transaction %}edit{% else %}plus{% endif %} text-primary me-2"></i>
+            {% if transaction %}Editar Transação{% else %}Nova Transação{% endif %}
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('transactions_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('transaction_save') }}">
+                    {% if transaction %}
+                        <input type="hidden" name="id" value="{{ transaction.id }}">
+                    {% endif %}
+                    
+                    <div class="row">
+                        <!-- Transaction Details -->
+                        <div class="col-md-8">
+                            <h5 class="mb-3">
+                                <i class="fas fa-info-circle me-2"></i>Detalhes da Transação
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="transaction_type" class="form-label">Tipo *</label>
+                                        <select class="form-select" id="transaction_type" name="transaction_type" required>
+                                            <option value="">Selecione...</option>
+                                            <option value="income" {% if transaction and transaction.transaction_type == 'income' %}selected{% endif %}>
+                                                Receita
+                                            </option>
+                                            <option value="expense" {% if transaction and transaction.transaction_type == 'expense' %}selected{% endif %}>
+                                                Despesa
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="transaction_date" class="form-label">Data *</label>
+                                        <input type="date" class="form-control" id="transaction_date" name="transaction_date" 
+                                               value="{{ transaction.transaction_date if transaction else date.today() }}" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Descrição *</label>
+                                <input type="text" class="form-control" id="description" name="description" 
+                                       value="{{ transaction.description if transaction else '' }}" required
+                                       placeholder="Ex: Dízimo João Silva, Compra de material didático...">
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="category_id" class="form-label">Categoria *</label>
+                                        <select class="form-select" id="category_id" name="category_id" required>
+                                            <option value="">Selecione uma categoria...</option>
+                                            {% for category in categories %}
+                                            <option value="{{ category.id }}" 
+                                                    {% if transaction and transaction.category_id == category.id %}selected{% endif %}
+                                                    data-type="{{ category.category_type }}">
+                                                {{ category.name }} ({{ category.category_type|title }})
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="amount" class="form-label">Valor *</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">R$</span>
+                                            <input type="number" class="form-control" id="amount" name="amount" 
+                                                   value="{{ transaction.amount if transaction else '' }}" 
+                                                   step="0.01" min="0" required placeholder="0.00">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment and Member Details -->
+                        <div class="col-md-4">
+                            <h5 class="mb-3">
+                                <i class="fas fa-credit-card me-2"></i>Detalhes do Pagamento
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="payment_method" class="form-label">Forma de Pagamento</label>
+                                <select class="form-select" id="payment_method" name="payment_method">
+                                    <option value="">Selecione...</option>
+                                    <option value="cash" {% if transaction and transaction.payment_method == 'cash' %}selected{% endif %}>
+                                        Dinheiro
+                                    </option>
+                                    <option value="check" {% if transaction and transaction.payment_method == 'check' %}selected{% endif %}>
+                                        Cheque
+                                    </option>
+                                    <option value="transfer" {% if transaction and transaction.payment_method == 'transfer' %}selected{% endif %}>
+                                        Transferência
+                                    </option>
+                                    <option value="card" {% if transaction and transaction.payment_method == 'card' %}selected{% endif %}>
+                                        Cartão
+                                    </option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="reference_number" class="form-label">Número de Referência</label>
+                                <input type="text" class="form-control" id="reference_number" name="reference_number" 
+                                       value="{{ transaction.reference_number if transaction else '' }}"
+                                       placeholder="Nº do cheque, recibo, etc...">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="member_id" class="form-label">Membro Relacionado</label>
+                                <select class="form-select" id="member_id" name="member_id">
+                                    <option value="">Nenhum membro específico</option>
+                                    {% for member in members %}
+                                    <option value="{{ member.id }}" 
+                                            {% if transaction and transaction.member_id == member.id %}selected{% endif %}>
+                                        {{ member.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Opcional: quem fez a doação/pagamento ou para quem foi a despesa</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Observações</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                          placeholder="Observações adicionais...">{{ transaction.notes if transaction else '' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-12 text-end">
+                            <a href="{{ url_for('transactions_list') }}" class="btn btn-secondary me-2">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>
+                                {% if transaction %}Atualizar{% else %}Registrar{% endif %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-filter categories based on transaction type
+document.getElementById('transaction_type').addEventListener('change', function() {
+    const transactionType = this.value;
+    const categorySelect = document.getElementById('category_id');
+    const options = categorySelect.querySelectorAll('option');
+    
+    options.forEach(option => {
+        if (option.value === '') {
+            option.style.display = 'block';
+            return;
+        }
+        
+        const categoryType = option.dataset.type;
+        if (transactionType === '' || categoryType === transactionType) {
+            option.style.display = 'block';
+        } else {
+            option.style.display = 'none';
+        }
+    });
+    
+    // Reset category selection if current selection is not compatible
+    const currentCategory = categorySelect.querySelector('option:checked');
+    if (currentCategory && currentCategory.dataset.type && 
+        transactionType !== '' && currentCategory.dataset.type !== transactionType) {
+        categorySelect.value = '';
+    }
+});
+
+// Set default transaction type from URL parameter
+const urlParams = new URLSearchParams(window.location.search);
+const typeParam = urlParams.get('type');
+if (typeParam && !document.querySelector('input[name="id"]')) {
+    document.getElementById('transaction_type').value = typeParam;
+    document.getElementById('transaction_type').dispatchEvent(new Event('change'));
+}
+</script>
+{% endblock %}

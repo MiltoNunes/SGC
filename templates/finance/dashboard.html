@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Tesouraria - Dashboard Financeiro{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-coins text-primary me-2"></i>
+            Dashboard Financeiro
+        </h1>
+        <p class="text-muted">Controle financeiro do clube de desbravadores</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="btn-group">
+            <a href="{{ url_for('transaction_new') }}" class="btn btn-success">
+                <i class="fas fa-plus me-2"></i>Nova Transação
+            </a>
+            <a href="{{ url_for('financial_reports') }}" class="btn btn-primary">
+                <i class="fas fa-chart-bar me-2"></i>Relatórios
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Financial Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">R$ {{ "%.2f"|format(total_income) }}</h4>
+                        <p class="card-text">Receitas Totais</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-arrow-up fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-danger text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">R$ {{ "%.2f"|format(total_expenses) }}</h4>
+                        <p class="card-text">Despesas Totais</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-arrow-down fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">R$ {{ "%.2f"|format(balance) }}</h4>
+                        <p class="card-text">Saldo Atual</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-balance-scale fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">R$ {{ "%.2f"|format(monthly_income - monthly_expenses) }}</h4>
+                        <p class="card-text">Saldo do Mês</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-calendar-alt fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt text-warning me-2"></i>
+                    Ações Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('transaction_new') }}?type=income" class="btn btn-success w-100">
+                            <i class="fas fa-plus-circle me-2"></i>Registrar Receita
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('transaction_new') }}?type=expense" class="btn btn-danger w-100">
+                            <i class="fas fa-minus-circle me-2"></i>Registrar Despesa
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('transactions_list') }}" class="btn btn-info w-100">
+                            <i class="fas fa-list me-2"></i>Ver Transações
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('initialize_financial_data') }}" class="btn btn-warning w-100">
+                            <i class="fas fa-database me-2"></i>Inicializar Dados
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Transações Recentes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_transactions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in recent_transactions %}
+                            <tr>
+                                <td>{{ transaction.transaction_date.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ transaction.description }}</td>
+                                <td>
+                                    <span class="badge" style="background-color: {{ transaction.category.color }};">
+                                        {{ transaction.category.name }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="{% if transaction.transaction_type == 'income' %}text-success{% else %}text-danger{% endif %}">
+                                        {% if transaction.transaction_type == 'income' %}+{% else %}-{% endif %}
+                                        R$ {{ "%.2f"|format(transaction.amount) }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-end">
+                    <a href="{{ url_for('transactions_list') }}" class="btn btn-sm btn-outline-primary">
+                        Ver Todas <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-exchange-alt fa-2x text-muted mb-3"></i>
+                    <h6 class="text-muted">Nenhuma transação registrada</h6>
+                    <p class="text-muted">Comece registrando receitas e despesas do clube.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Categorias
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6 class="text-success">Receitas</h6>
+                {% for category in income_categories %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="badge" style="background-color: {{ category.color }};">
+                        {{ category.name }}
+                    </span>
+                </div>
+                {% endfor %}
+                
+                <hr>
+                
+                <h6 class="text-danger">Despesas</h6>
+                {% for category in expense_categories %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="badge" style="background-color: {{ category.color }};">
+                        {{ category.name }}
+                    </span>
+                </div>
+                {% endfor %}
+                
+                <div class="text-end mt-3">
+                    <a href="{{ url_for('financial_categories') }}" class="btn btn-sm btn-outline-primary">
+                        Gerenciar <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

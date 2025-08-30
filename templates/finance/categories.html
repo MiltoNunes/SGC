@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Categorias Financeiras - Tesouraria{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-tags text-primary me-2"></i>
+            Categorias Financeiras
+        </h1>
+        <p class="text-muted">Gerenciar categorias de receitas e despesas</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <button class="btn btn-primary" disabled>
+            <i class="fas fa-plus me-2"></i>Nova Categoria
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    {% if categories %}
+        {% set income_categories = categories | selectattr("category_type", "equalto", "income") | list %}
+        {% set expense_categories = categories | selectattr("category_type", "equalto", "expense") | list %}
+        
+        <!-- Income Categories -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-arrow-up me-2"></i>Categorias de Receita
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for category in income_categories %}
+                    <div class="card mb-3">
+                        <div class="card-body py-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge me-3" style="background-color: {{ category.color }}; min-width: 20px; height: 20px;"></span>
+                                    <div>
+                                        <h6 class="mb-1">{{ category.name }}</h6>
+                                        {% if category.description %}
+                                        <small class="text-muted">{{ category.description }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary" title="Editar" disabled>
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-outline-info" title="Ver Transações" disabled>
+                                        <i class="fas fa-list"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    {% if not income_categories %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-plus-circle text-muted fa-2x mb-2"></i>
+                        <p class="text-muted">Nenhuma categoria de receita encontrada</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Expense Categories -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-arrow-down me-2"></i>Categorias de Despesa
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for category in expense_categories %}
+                    <div class="card mb-3">
+                        <div class="card-body py-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge me-3" style="background-color: {{ category.color }}; min-width: 20px; height: 20px;"></span>
+                                    <div>
+                                        <h6 class="mb-1">{{ category.name }}</h6>
+                                        {% if category.description %}
+                                        <small class="text-muted">{{ category.description }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary" title="Editar" disabled>
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-outline-info" title="Ver Transações" disabled>
+                                        <i class="fas fa-list"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    {% if not expense_categories %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-minus-circle text-muted fa-2x mb-2"></i>
+                        <p class="text-muted">Nenhuma categoria de despesa encontrada</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+    {% else %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-center py-5">
+                    <i class="fas fa-tags fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhuma categoria encontrada</h5>
+                    <p class="text-muted">As categorias financeiras ainda não foram inicializadas.</p>
+                    <a href="{{ url_for('initialize_financial_data') }}" class="btn btn-primary">
+                        <i class="fas fa-database me-2"></i>Inicializar Categorias
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Category Management Info -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6><i class="fas fa-info-circle text-primary me-2"></i>Sobre as Categorias</h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Categorias de Receita:</strong></p>
+                        <ul class="small text-muted">
+                            <li>Organize entradas de dinheiro por origem</li>
+                            <li>Facilita relatórios e análises financeiras</li>
+                            <li>Identifique as principais fontes de recurso</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Categorias de Despesa:</strong></p>
+                        <ul class="small text-muted">
+                            <li>Organize gastos por finalidade</li>
+                            <li>Controle onde o dinheiro está sendo gasto</li>
+                            <li>Planeje orçamentos por categoria</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
