@@ -449,19 +449,19 @@ def initialize_financial_data():
     try:
         # Income categories
         income_categories = [
-            {'name': 'Dízimos', 'category_type': 'income', 'description': 'Dízimos dos membros', 'color': '#28a745'},
+            {'name': 'Dizimos', 'category_type': 'income', 'description': 'Dizimos dos membros', 'color': '#28a745'},
             {'name': 'Ofertas', 'category_type': 'income', 'description': 'Ofertas especiais', 'color': '#17a2b8'},
-            {'name': 'Doações', 'category_type': 'income', 'description': 'Doações de terceiros', 'color': '#20c997'},
+            {'name': 'Doacoes', 'category_type': 'income', 'description': 'Doacoes de terceiros', 'color': '#20c997'},
             {'name': 'Eventos', 'category_type': 'income', 'description': 'Renda de eventos e atividades', 'color': '#fd7e14'},
         ]
         
         # Expense categories
         expense_categories = [
-            {'name': 'Material Didático', 'category_type': 'expense', 'description': 'Livros, apostilas, materiais', 'color': '#dc3545'},
+            {'name': 'Material Didatico', 'category_type': 'expense', 'description': 'Livros, apostilas, materiais', 'color': '#dc3545'},
             {'name': 'Equipamentos', 'category_type': 'expense', 'description': 'Uniformes, distintivos, equipamentos', 'color': '#e83e8c'},
-            {'name': 'Transporte', 'category_type': 'expense', 'description': 'Ônibus, combustível para acampamentos', 'color': '#6f42c1'},
-            {'name': 'Alimentação', 'category_type': 'expense', 'description': 'Lanches, refeições em eventos', 'color': '#fd7e14'},
-            {'name': 'Manutenção', 'category_type': 'expense', 'description': 'Reparos e manutenção geral', 'color': '#6c757d'},
+            {'name': 'Transporte', 'category_type': 'expense', 'description': 'Onibus, combustivel para acampamentos', 'color': '#6f42c1'},
+            {'name': 'Alimentacao', 'category_type': 'expense', 'description': 'Lanches, refeicoes em eventos', 'color': '#fd7e14'},
+            {'name': 'Manutencao', 'category_type': 'expense', 'description': 'Reparos e manutencao geral', 'color': '#6c757d'},
         ]
         
         all_categories = income_categories + expense_categories
@@ -474,11 +474,11 @@ def initialize_financial_data():
         # Initialize basic system configurations
         basic_configs = [
             {'config_key': 'club_name', 'config_value': 'Clube de Desbravadores', 'description': 'Nome do clube', 'category': 'club'},
-            {'config_key': 'club_address', 'config_value': '', 'description': 'Endereço do clube', 'category': 'club'},
+            {'config_key': 'club_address', 'config_value': '', 'description': 'Endereco do clube', 'category': 'club'},
             {'config_key': 'club_phone', 'config_value': '', 'description': 'Telefone do clube', 'category': 'club'},
             {'config_key': 'club_email', 'config_value': '', 'description': 'Email do clube', 'category': 'club'},
-            {'config_key': 'financial_year_start', 'config_value': '01', 'description': 'Mês de início do ano financeiro', 'category': 'finance'},
-            {'config_key': 'currency_symbol', 'config_value': 'R$', 'description': 'Símbolo da moeda', 'category': 'finance'},
+            {'config_key': 'financial_year_start', 'config_value': '01', 'description': 'Mes de inicio do ano financeiro', 'category': 'finance'},
+            {'config_key': 'currency_symbol', 'config_value': 'R$', 'description': 'Simbolo da moeda', 'category': 'finance'},
         ]
         
         for config_data in basic_configs:
