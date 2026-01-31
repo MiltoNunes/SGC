@@ -294,3 +294,55 @@ class ClubInfo(db.Model):
     vice_director = relationship("Member", foreign_keys=[vice_director_id])
     secretary = relationship("Member", foreign_keys=[secretary_id])
     treasurer = relationship("Member", foreign_keys=[treasurer_id])
+
+class User(db.Model):
+    """Model for system users with authentication and roles"""
+    __tablename__ = 'users'
+    
+    id = db.Column(Integer, primary_key=True)
+    username = db.Column(String(64), unique=True, nullable=False)
+    email = db.Column(String(120), unique=True, nullable=False)
+    password_hash = db.Column(String(256))
+    full_name = db.Column(String(100))
+    role = db.Column(String(20), default='user')  # 'admin', 'user', 'viewer'
+    member_id = db.Column(Integer, ForeignKey('members.id'))  # Link to member if applicable
+    active = db.Column(Boolean, default=True)
+    last_login = db.Column(DateTime)
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+    updated_at = db.Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Relationships
+    member = relationship("Member")
+    permissions = relationship("UserPermission", back_populates="user", cascade="all, delete-orphan")
+    
+    def has_permission(self, module, action='view'):
+        """Check if user has permission for a specific module and action"""
+        if self.role == 'admin':
+            return True
+        for perm in self.permissions:
+            if perm.module == module:
+                if action == 'view' and perm.can_view:
+                    return True
+                if action == 'create' and perm.can_create:
+                    return True
+                if action == 'edit' and perm.can_edit:
+                    return True
+                if action == 'delete' and perm.can_delete:
+                    return True
+        return False
+
+class UserPermission(db.Model):
+    """Model for user permissions on different modules"""
+    __tablename__ = 'user_permissions'
+    
+    id = db.Column(Integer, primary_key=True)
+    user_id = db.Column(Integer, ForeignKey('users.id'), nullable=False)
+    module = db.Column(String(50), nullable=False)  # 'members', 'finance', 'secretaria', 'classes', etc.
+    can_view = db.Column(Boolean, default=True)
+    can_create = db.Column(Boolean, default=False)
+    can_edit = db.Column(Boolean, default=False)
+    can_delete = db.Column(Boolean, default=False)
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    user = relationship("User", back_populates="permissions")

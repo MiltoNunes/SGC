@@ -35,64 +35,21 @@
                     </li>
                     
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarMembros" role="button" 
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarMenuInicial" role="button" 
                            data-bs-toggle="dropdown">
-                            <i class="fas fa-users me-1"></i>Membros
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ url_for('members_list') }}">
-                                <i class="fas fa-list me-1"></i>Todos os Membros</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('members_list', type='pathfinder') }}">
-                                <i class="fas fa-scout me-1"></i>Desbravadores</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('members_list', type='leader') }}">
-                                <i class="fas fa-user-tie me-1"></i>Líderes</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{{ url_for('member_new') }}">
-                                <i class="fas fa-plus me-1"></i>Novo Membro</a></li>
-                        </ul>
-                    </li>
-                    
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarClasses" role="button" 
-                           data-bs-toggle="dropdown">
-                            <i class="fas fa-graduation-cap me-1"></i>Classes
+                            <i class="fas fa-home me-1"></i>Menu Inicial
                         </a>
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="{{ url_for('classes_list') }}">
-                                <i class="fas fa-list me-1"></i>Classes Progressivas</a></li>
-                        </ul>
-                    </li>
-                    
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarEspecialidades" role="button" 
-                           data-bs-toggle="dropdown">
-                            <i class="fas fa-medal me-1"></i>Especialidades
-                        </a>
-                        <ul class="dropdown-menu">
+                                <i class="fas fa-graduation-cap me-1"></i>Classes Progressivas</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('specialties_list') }}">
-                                <i class="fas fa-list me-1"></i>Todas as Especialidades</a></li>
-                        </ul>
-                    </li>
-                    
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarEspiritual" role="button" 
-                           data-bs-toggle="dropdown">
-                            <i class="fas fa-book me-1"></i>Espiritual
-                        </a>
-                        <ul class="dropdown-menu">
+                                <i class="fas fa-medal me-1"></i>Especialidades</a></li>
+                            <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ url_for('bible_year') }}">
-                                <i class="fas fa-book-open me-1"></i>Ano Bíblico</a></li>
+                                <i class="fas fa-book-open me-1"></i>Ano Biblico</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('contests') }}">
                                 <i class="fas fa-trophy me-1"></i>Concursos</a></li>
-                        </ul>
-                    </li>
-                    
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarCerimonias" role="button" 
-                           data-bs-toggle="dropdown">
-                            <i class="fas fa-calendar-alt me-1"></i>Cerimônias
-                        </a>
-                        <ul class="dropdown-menu">
+                            <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ url_for('ceremonies_list') }}">
                                 <i class="fas fa-award me-1"></i>Investidura</a></li>
                         </ul>
