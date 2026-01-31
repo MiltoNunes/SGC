@@ -4,7 +4,8 @@ from app import app, db
 from models import (
     Member, ProgressiveClass, ClassProgress, SpecialtyCategory, 
     Specialty, SpecialtyProgress, SpiritualActivity, Ceremony, CeremonyCandidate,
-    FinancialCategory, Transaction, SystemConfig
+    FinancialCategory, Transaction, SystemConfig,
+    Unit, UnitMember, UnitMemberPerformance, ClubInfo
 )
 from sqlalchemy import func, extract
 from decimal import Decimal
@@ -494,3 +495,311 @@ def initialize_financial_data():
         flash(f'Erro ao inicializar dados financeiros: {str(e)}', 'error')
     
     return redirect(url_for('finance_dashboard'))
+
+# Balancete route
+@app.route('/finance/balancete')
+def finance_balancete():
+    """Financial balance sheet (Balancete)"""
+    current_year = date.today().year
+    current_month = date.today().month
+    
+    # Monthly data for balancete
+    monthly_data = []
+    accumulated_balance = Decimal('0.00')
+    
+    for month in range(1, current_month + 1):
+        month_income = db.session.query(func.sum(Transaction.amount)).filter(
+            Transaction.transaction_type == 'income',
+            extract('month', Transaction.transaction_date) == month,
+            extract('year', Transaction.transaction_date) == current_year
+        ).scalar() or Decimal('0.00')
+        
+        month_expenses = db.session.query(func.sum(Transaction.amount)).filter(
+            Transaction.transaction_type == 'expense',
+            extract('month', Transaction.transaction_date) == month,
+            extract('year', Transaction.transaction_date) == current_year
+        ).scalar() or Decimal('0.00')
+        
+        month_balance = month_income - month_expenses
+        accumulated_balance += month_balance
+        
+        monthly_data.append({
+            'month': month,
+            'month_name': date(current_year, month, 1).strftime('%B'),
+            'income': month_income,
+            'expenses': month_expenses,
+            'balance': month_balance,
+            'accumulated': accumulated_balance
+        })
+    
+    # Get category totals
+    income_by_category = db.session.query(
+        FinancialCategory.name,
+        FinancialCategory.color,
+        func.sum(Transaction.amount).label('total')
+    ).join(Transaction).filter(
+        Transaction.transaction_type == 'income',
+        extract('year', Transaction.transaction_date) == current_year
+    ).group_by(FinancialCategory.id).all()
+    
+    expense_by_category = db.session.query(
+        FinancialCategory.name,
+        FinancialCategory.color,
+        func.sum(Transaction.amount).label('total')
+    ).join(Transaction).filter(
+        Transaction.transaction_type == 'expense',
+        extract('year', Transaction.transaction_date) == current_year
+    ).group_by(FinancialCategory.id).all()
+    
+    return render_template('finance/balancete.html',
+                         monthly_data=monthly_data,
+                         income_by_category=income_by_category,
+                         expense_by_category=expense_by_category,
+                         current_year=current_year,
+                         accumulated_balance=accumulated_balance)
+
+@app.route('/finance/estado_contas')
+def finance_estado_contas():
+    """Account statement (Estado de Contas)"""
+    # Get all transactions ordered by date
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+    
+    query = Transaction.query.order_by(Transaction.transaction_date.asc())
+    
+    if start_date:
+        query = query.filter(Transaction.transaction_date >= datetime.strptime(start_date, '%Y-%m-%d').date())
+    if end_date:
+        query = query.filter(Transaction.transaction_date <= datetime.strptime(end_date, '%Y-%m-%d').date())
+    
+    transactions = query.all()
+    
+    # Calculate running balance
+    running_balance = Decimal('0.00')
+    transaction_data = []
+    
+    for trans in transactions:
+        if trans.transaction_type == 'income':
+            running_balance += trans.amount
+        else:
+            running_balance -= trans.amount
+        
+        transaction_data.append({
+            'transaction': trans,
+            'running_balance': running_balance
+        })
+    
+    return render_template('finance/estado_contas.html',
+                         transaction_data=transaction_data,
+                         final_balance=running_balance,
+                         start_date=start_date,
+                         end_date=end_date)
+
+# Secretaria routes
+@app.route('/secretaria')
+def secretaria_dashboard():
+    """Secretary dashboard"""
+    total_members = Member.query.filter_by(active=True).count()
+    total_pathfinders = Member.query.filter_by(member_type='pathfinder', active=True).count()
+    total_leaders = Member.query.filter_by(member_type='leader', active=True).count()
+    total_units = Unit.query.filter_by(active=True).count()
+    
+    # Recent registrations
+    recent_members = Member.query.filter_by(active=True).order_by(Member.created_at.desc()).limit(5).all()
+    
+    # Units overview
+    units = Unit.query.filter_by(active=True).all()
+    
+    return render_template('secretaria/dashboard.html',
+                         total_members=total_members,
+                         total_pathfinders=total_pathfinders,
+                         total_leaders=total_leaders,
+                         total_units=total_units,
+                         recent_members=recent_members,
+                         units=units)
+
+@app.route('/secretaria/clube')
+def club_info():
+    """Club information"""
+    club = ClubInfo.query.first()
+    members = Member.query.filter_by(active=True).order_by(Member.name).all()
+    return render_template('secretaria/club_info.html', club=club, members=members)
+
+@app.route('/secretaria/clube/save', methods=['POST'])
+def club_info_save():
+    """Save club information"""
+    club = ClubInfo.query.first()
+    if not club:
+        club = ClubInfo()
+        db.session.add(club)
+    
+    club.name = request.form['name']
+    club.region = request.form['region']
+    club.district = request.form['district']
+    club.church = request.form['church']
+    club.address = request.form['address']
+    club.phone = request.form['phone']
+    club.email = request.form['email']
+    club.foundation_date = datetime.strptime(request.form['foundation_date'], '%Y-%m-%d').date() if request.form['foundation_date'] else None
+    club.director_id = request.form['director_id'] if request.form['director_id'] else None
+    club.vice_director_id = request.form['vice_director_id'] if request.form['vice_director_id'] else None
+    club.secretary_id = request.form['secretary_id'] if request.form['secretary_id'] else None
+    club.treasurer_id = request.form['treasurer_id'] if request.form['treasurer_id'] else None
+    
+    try:
+        db.session.commit()
+        flash('Informacoes do clube salvas com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao salvar informacoes do clube: {str(e)}', 'error')
+    
+    return redirect(url_for('club_info'))
+
+# Unidades routes
+@app.route('/secretaria/unidades')
+def units_list():
+    """List all units"""
+    units = Unit.query.filter_by(active=True).order_by(Unit.name).all()
+    return render_template('secretaria/units_list.html', units=units)
+
+@app.route('/secretaria/unidades/nova')
+def unit_new():
+    """New unit form"""
+    leaders = Member.query.filter(Member.member_type.in_(['leader', 'instructor']), Member.active==True).order_by(Member.name).all()
+    return render_template('secretaria/unit_form.html', unit=None, leaders=leaders)
+
+@app.route('/secretaria/unidades/<int:id>')
+def unit_detail(id):
+    """Unit detail/edit form"""
+    unit = Unit.query.get_or_404(id)
+    leaders = Member.query.filter(Member.member_type.in_(['leader', 'instructor']), Member.active==True).order_by(Member.name).all()
+    pathfinders = Member.query.filter_by(member_type='pathfinder', active=True).order_by(Member.name).all()
+    unit_members = UnitMember.query.filter_by(unit_id=id, active=True).all()
+    return render_template('secretaria/unit_form.html', unit=unit, leaders=leaders, pathfinders=pathfinders, unit_members=unit_members)
+
+@app.route('/secretaria/unidades/save', methods=['POST'])
+def unit_save():
+    """Save unit"""
+    unit_id = request.form.get('id')
+    
+    if unit_id:
+        unit = Unit.query.get_or_404(unit_id)
+    else:
+        unit = Unit()
+        db.session.add(unit)
+    
+    unit.name = request.form['name']
+    unit.motto = request.form['motto']
+    unit.color = request.form['color']
+    unit.description = request.form['description']
+    unit.leader_id = request.form['leader_id'] if request.form['leader_id'] else None
+    unit.counselor_id = request.form['counselor_id'] if request.form['counselor_id'] else None
+    
+    try:
+        db.session.commit()
+        flash(f'Unidade "{unit.name}" salva com sucesso!', 'success')
+        return redirect(url_for('unit_detail', id=unit.id))
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao salvar unidade: {str(e)}', 'error')
+        return redirect(url_for('units_list'))
+
+@app.route('/secretaria/unidades/<int:unit_id>/adicionar_membro', methods=['POST'])
+def unit_add_member(unit_id):
+    """Add member to unit"""
+    member_id = request.form['member_id']
+    role = request.form.get('role', 'member')
+    
+    # Check if member is already in unit
+    existing = UnitMember.query.filter_by(unit_id=unit_id, member_id=member_id, active=True).first()
+    if existing:
+        flash('Este membro ja esta na unidade!', 'warning')
+        return redirect(url_for('unit_detail', id=unit_id))
+    
+    unit_member = UnitMember(
+        unit_id=unit_id,
+        member_id=member_id,
+        role=role
+    )
+    db.session.add(unit_member)
+    
+    try:
+        db.session.commit()
+        flash('Membro adicionado a unidade com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao adicionar membro: {str(e)}', 'error')
+    
+    return redirect(url_for('unit_detail', id=unit_id))
+
+# Cantinho da Unidade routes
+@app.route('/secretaria/cantinho/<int:unit_id>')
+def unit_corner(unit_id):
+    """Unit corner - overview of unit performance"""
+    unit = Unit.query.get_or_404(unit_id)
+    unit_members = UnitMember.query.filter_by(unit_id=unit_id, active=True).all()
+    
+    # Get latest performance for each member
+    member_performance = []
+    for um in unit_members:
+        latest_perf = UnitMemberPerformance.query.filter_by(
+            unit_id=unit_id, 
+            member_id=um.member_id
+        ).order_by(UnitMemberPerformance.evaluation_date.desc()).first()
+        
+        member_performance.append({
+            'member': um.member,
+            'role': um.role,
+            'performance': latest_perf
+        })
+    
+    return render_template('secretaria/unit_corner.html',
+                         unit=unit,
+                         member_performance=member_performance)
+
+@app.route('/secretaria/cantinho/<int:unit_id>/avaliar/<int:member_id>')
+def unit_evaluate_member(unit_id, member_id):
+    """Form to evaluate a member's performance"""
+    unit = Unit.query.get_or_404(unit_id)
+    member = Member.query.get_or_404(member_id)
+    
+    # Get previous evaluations
+    previous_evaluations = UnitMemberPerformance.query.filter_by(
+        unit_id=unit_id,
+        member_id=member_id
+    ).order_by(UnitMemberPerformance.evaluation_date.desc()).limit(5).all()
+    
+    return render_template('secretaria/evaluate_member.html',
+                         unit=unit,
+                         member=member,
+                         previous_evaluations=previous_evaluations)
+
+@app.route('/secretaria/cantinho/avaliar/save', methods=['POST'])
+def unit_evaluation_save():
+    """Save member evaluation"""
+    unit_id = request.form['unit_id']
+    member_id = request.form['member_id']
+    
+    evaluation = UnitMemberPerformance(
+        unit_id=unit_id,
+        member_id=member_id,
+        evaluation_date=datetime.strptime(request.form['evaluation_date'], '%Y-%m-%d').date(),
+        attendance_score=int(request.form['attendance_score']),
+        participation_score=int(request.form['participation_score']),
+        uniform_score=int(request.form['uniform_score']),
+        behavior_score=int(request.form['behavior_score']),
+        memorization_score=int(request.form['memorization_score']),
+        activities_completed=int(request.form['activities_completed']),
+        notes=request.form['notes'],
+        evaluated_by=1  # In real system, this would be the logged-in user
+    )
+    db.session.add(evaluation)
+    
+    try:
+        db.session.commit()
+        flash('Avaliacao registrada com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao registrar avaliacao: {str(e)}', 'error')
+    
+    return redirect(url_for('unit_corner', unit_id=unit_id))
