@@ -115,11 +115,16 @@
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarConfiguracoes" role="button" 
                            data-bs-toggle="dropdown">
-                            <i class="fas fa-cogs me-1"></i>Configurações
+                            <i class="fas fa-cogs me-1"></i>Configuracoes
                         </a>
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="{{ url_for('system_config') }}">
                                 <i class="fas fa-sliders-h me-1"></i>Sistema</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('users_list') }}">
+                                <i class="fas fa-users-cog me-1"></i>Usuarios</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('permissions_overview') }}">
+                                <i class="fas fa-key me-1"></i>Permissoes</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ url_for('initialize_financial_data') }}">
                                 <i class="fas fa-database me-1"></i>Inicializar Dados</a></li>

@@ -5,8 +5,10 @@ from models import (
     Member, ProgressiveClass, ClassProgress, SpecialtyCategory, 
     Specialty, SpecialtyProgress, SpiritualActivity, Ceremony, CeremonyCandidate,
     FinancialCategory, Transaction, SystemConfig,
-    Unit, UnitMember, UnitMemberPerformance, ClubInfo
+    Unit, UnitMember, UnitMemberPerformance, ClubInfo,
+    User, UserPermission
 )
+from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import func, extract
 from decimal import Decimal
 
@@ -803,3 +805,127 @@ def unit_evaluation_save():
         flash(f'Erro ao registrar avaliacao: {str(e)}', 'error')
     
     return redirect(url_for('unit_corner', unit_id=unit_id))
+
+# User Management Routes
+@app.route('/config/usuarios')
+def users_list():
+    """List all system users"""
+    users = User.query.order_by(User.username).all()
+    return render_template('config/users_list.html', users=users)
+
+@app.route('/config/usuarios/novo')
+def user_new():
+    """New user form"""
+    members = Member.query.filter_by(active=True).order_by(Member.name).all()
+    modules = ['membros', 'classes', 'especialidades', 'espiritual', 'cerimonias', 
+               'secretaria', 'tesouraria', 'relatorios', 'configuracoes']
+    return render_template('config/user_form.html', user=None, members=members, modules=modules)
+
+@app.route('/config/usuarios/<int:id>')
+def user_detail(id):
+    """User detail/edit form"""
+    user = User.query.get_or_404(id)
+    members = Member.query.filter_by(active=True).order_by(Member.name).all()
+    modules = ['membros', 'classes', 'especialidades', 'espiritual', 'cerimonias', 
+               'secretaria', 'tesouraria', 'relatorios', 'configuracoes']
+    return render_template('config/user_form.html', user=user, members=members, modules=modules)
+
+@app.route('/config/usuarios/save', methods=['POST'])
+def user_save():
+    """Save user"""
+    user_id = request.form.get('id')
+    
+    if user_id:
+        user = User.query.get_or_404(user_id)
+    else:
+        user = User()
+        db.session.add(user)
+    
+    user.username = request.form['username']
+    user.email = request.form['email']
+    user.full_name = request.form['full_name']
+    user.role = request.form['role']
+    user.member_id = request.form['member_id'] if request.form['member_id'] else None
+    user.active = 'active' in request.form
+    
+    # Handle password
+    password = request.form.get('password')
+    if password:
+        user.password_hash = generate_password_hash(password)
+    
+    try:
+        db.session.commit()
+        
+        # Handle permissions for non-admin users
+        if user.role != 'admin':
+            # Clear existing permissions
+            UserPermission.query.filter_by(user_id=user.id).delete()
+            
+            modules = ['membros', 'classes', 'especialidades', 'espiritual', 'cerimonias', 
+                       'secretaria', 'tesouraria', 'relatorios', 'configuracoes']
+            
+            for module in modules:
+                can_view = f'perm_{module}_view' in request.form
+                can_create = f'perm_{module}_create' in request.form
+                can_edit = f'perm_{module}_edit' in request.form
+                can_delete = f'perm_{module}_delete' in request.form
+                
+                if can_view or can_create or can_edit or can_delete:
+                    perm = UserPermission(
+                        user_id=user.id,
+                        module=module,
+                        can_view=can_view,
+                        can_create=can_create,
+                        can_edit=can_edit,
+                        can_delete=can_delete
+                    )
+                    db.session.add(perm)
+            
+            db.session.commit()
+        
+        flash(f'Usuario "{user.username}" salvo com sucesso!', 'success')
+        return redirect(url_for('user_detail', id=user.id))
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao salvar usuario: {str(e)}', 'error')
+        return redirect(url_for('users_list'))
+
+@app.route('/config/usuarios/<int:id>/toggle_active', methods=['POST'])
+def user_toggle_active(id):
+    """Toggle user active status"""
+    user = User.query.get_or_404(id)
+    user.active = not user.active
+    
+    try:
+        db.session.commit()
+        status = 'ativado' if user.active else 'desativado'
+        flash(f'Usuario "{user.username}" {status} com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao alterar status do usuario: {str(e)}', 'error')
+    
+    return redirect(url_for('users_list'))
+
+@app.route('/config/permissoes')
+def permissions_overview():
+    """Overview of all permissions by module"""
+    users = User.query.filter_by(active=True).order_by(User.username).all()
+    modules = ['membros', 'classes', 'especialidades', 'espiritual', 'cerimonias', 
+               'secretaria', 'tesouraria', 'relatorios', 'configuracoes']
+    
+    module_names = {
+        'membros': 'Membros',
+        'classes': 'Classes',
+        'especialidades': 'Especialidades',
+        'espiritual': 'Espiritual',
+        'cerimonias': 'Cerimonias',
+        'secretaria': 'Secretaria',
+        'tesouraria': 'Tesouraria',
+        'relatorios': 'Relatorios',
+        'configuracoes': 'Configuracoes'
+    }
+    
+    return render_template('config/permissions_overview.html', 
+                         users=users, 
+                         modules=modules,
+                         module_names=module_names)

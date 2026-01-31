@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}{% if user %}Editar Usuario{% else %}Novo Usuario{% endif %} - Configuracoes{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-{% if user %}edit{% else %}plus{% endif %} text-primary me-2"></i>
+            {% if user %}Editar Usuario: {{ user.username }}{% else %}Novo Usuario{% endif %}
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('users_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('user_save') }}">
+    {% if user %}
+    <input type="hidden" name="id" value="{{ user.id }}">
+    {% endif %}
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user me-2"></i>Dados do Usuario
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Nome de Usuario *</label>
+                        <input type="text" class="form-control" id="username" name="username" 
+                               value="{{ user.username if user else '' }}" required
+                               pattern="[a-zA-Z0-9_]+" title="Apenas letras, numeros e underscore">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               value="{{ user.email if user else '' }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label">Nome Completo</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name" 
+                               value="{{ user.full_name if user else '' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Senha {% if not user %}*{% endif %}</label>
+                        <input type="password" class="form-control" id="password" name="password"
+                               {% if not user %}required{% endif %}
+                               placeholder="{% if user %}Deixe em branco para manter{% endif %}">
+                        {% if user %}
+                        <small class="text-muted">Deixe em branco para manter a senha atual</small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Perfil *</label>
+                        <select class="form-select" id="role" name="role" required onchange="togglePermissions()">
+                            <option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>Administrador</option>
+                            <option value="user" {% if user and user.role == 'user' %}selected{% endif %} {% if not user %}selected{% endif %}>Usuario</option>
+                            <option value="viewer" {% if user and user.role == 'viewer' %}selected{% endif %}>Visualizador</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="member_id" class="form-label">Membro Vinculado</label>
+                        <select class="form-select" id="member_id" name="member_id">
+                            <option value="">Nenhum</option>
+                            {% for member in members %}
+                            <option value="{{ member.id }}" 
+                                    {% if user and user.member_id == member.id %}selected{% endif %}>
+                                {{ member.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Vincule este usuario a um membro do clube</small>
+                    </div>
+                    
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="active" name="active" 
+                               {% if not user or user.active %}checked{% endif %}>
+                        <label class="form-check-label" for="active">Usuario Ativo</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card" id="permissions-card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-key me-2"></i>Permissoes por Modulo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="admin-notice" class="alert alert-info" style="display: none;">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Administradores tem acesso total a todos os modulos.
+                    </div>
+                    
+                    <div id="permissions-table">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Modulo</th>
+                                        <th class="text-center">Ver</th>
+                                        <th class="text-center">Criar</th>
+                                        <th class="text-center">Editar</th>
+                                        <th class="text-center">Excluir</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% set module_names = {
+                                        'membros': 'Membros',
+                                        'classes': 'Classes',
+                                        'especialidades': 'Especialidades',
+                                        'espiritual': 'Espiritual',
+                                        'cerimonias': 'Cerimonias',
+                                        'secretaria': 'Secretaria',
+                                        'tesouraria': 'Tesouraria',
+                                        'relatorios': 'Relatorios',
+                                        'configuracoes': 'Configuracoes'
+                                    } %}
+                                    {% for module in modules %}
+                                    {% set user_perm = None %}
+                                    {% if user %}
+                                        {% for p in user.permissions %}
+                                            {% if p.module == module %}
+                                                {% set user_perm = p %}
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                    <tr>
+                                        <td><strong>{{ module_names.get(module, module) }}</strong></td>
+                                        <td class="text-center">
+                                            <input type="checkbox" class="form-check-input" 
+                                                   name="perm_{{ module }}_view"
+                                                   {% if user_perm and user_perm.can_view %}checked{% endif %}>
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="checkbox" class="form-check-input" 
+                                                   name="perm_{{ module }}_create"
+                                                   {% if user_perm and user_perm.can_create %}checked{% endif %}>
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="checkbox" class="form-check-input" 
+                                                   name="perm_{{ module }}_edit"
+                                                   {% if user_perm and user_perm.can_edit %}checked{% endif %}>
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="checkbox" class="form-check-input" 
+                                                   name="perm_{{ module }}_delete"
+                                                   {% if user_perm and user_perm.can_delete %}checked{% endif %}>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12 text-end">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-save me-2"></i>
+                {% if user %}Atualizar{% else %}Criar{% endif %} Usuario
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+function togglePermissions() {
+    const role = document.getElementById('role').value;
+    const adminNotice = document.getElementById('admin-notice');
+    const permissionsTable = document.getElementById('permissions-table');
+    
+    if (role === 'admin') {
+        adminNotice.style.display = 'block';
+        permissionsTable.style.display = 'none';
+    } else {
+        adminNotice.style.display = 'none';
+        permissionsTable.style.display = 'block';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', togglePermissions);
+</script>
+{% endblock %}
