@@ -208,3 +208,89 @@ class SystemConfig(db.Model):
     is_public = db.Column(Boolean, default=False)  # Can be viewed by non-admin users
     created_at = db.Column(DateTime, default=datetime.utcnow)
     updated_at = db.Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class Unit(db.Model):
+    """Model for club units (groups of pathfinders)"""
+    __tablename__ = 'units'
+    
+    id = db.Column(Integer, primary_key=True)
+    name = db.Column(String(100), nullable=False, unique=True)
+    motto = db.Column(String(200))
+    color = db.Column(String(50))
+    leader_id = db.Column(Integer, ForeignKey('members.id'))
+    counselor_id = db.Column(Integer, ForeignKey('members.id'))
+    description = db.Column(Text)
+    active = db.Column(Boolean, default=True)
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    leader = relationship("Member", foreign_keys=[leader_id])
+    counselor = relationship("Member", foreign_keys=[counselor_id])
+    members = relationship("UnitMember", back_populates="unit", cascade="all, delete-orphan")
+    performance_records = relationship("UnitMemberPerformance", back_populates="unit", cascade="all, delete-orphan")
+
+class UnitMember(db.Model):
+    """Model linking members to units"""
+    __tablename__ = 'unit_members'
+    
+    id = db.Column(Integer, primary_key=True)
+    unit_id = db.Column(Integer, ForeignKey('units.id'), nullable=False)
+    member_id = db.Column(Integer, ForeignKey('members.id'), nullable=False)
+    role = db.Column(String(50), default='member')  # 'member', 'captain', 'secretary'
+    join_date = db.Column(Date, default=date.today)
+    active = db.Column(Boolean, default=True)
+    
+    # Relationships
+    unit = relationship("Unit", back_populates="members")
+    member = relationship("Member")
+
+class UnitMemberPerformance(db.Model):
+    """Model for tracking pathfinder performance within their unit"""
+    __tablename__ = 'unit_member_performance'
+    
+    id = db.Column(Integer, primary_key=True)
+    unit_id = db.Column(Integer, ForeignKey('units.id'), nullable=False)
+    member_id = db.Column(Integer, ForeignKey('members.id'), nullable=False)
+    evaluation_date = db.Column(Date, nullable=False, default=date.today)
+    attendance_score = db.Column(Integer, default=0)  # 0-10
+    participation_score = db.Column(Integer, default=0)  # 0-10
+    uniform_score = db.Column(Integer, default=0)  # 0-10
+    behavior_score = db.Column(Integer, default=0)  # 0-10
+    memorization_score = db.Column(Integer, default=0)  # 0-10 (ideais, lema, etc)
+    activities_completed = db.Column(Integer, default=0)
+    notes = db.Column(Text)
+    evaluated_by = db.Column(Integer, ForeignKey('members.id'))
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    unit = relationship("Unit", back_populates="performance_records")
+    member = relationship("Member", foreign_keys=[member_id])
+    evaluator = relationship("Member", foreign_keys=[evaluated_by])
+
+class ClubInfo(db.Model):
+    """Model for club information"""
+    __tablename__ = 'club_info'
+    
+    id = db.Column(Integer, primary_key=True)
+    name = db.Column(String(100), nullable=False)
+    region = db.Column(String(100))
+    district = db.Column(String(100))
+    church = db.Column(String(100))
+    address = db.Column(Text)
+    phone = db.Column(String(20))
+    email = db.Column(String(100))
+    foundation_date = db.Column(Date)
+    director_id = db.Column(Integer, ForeignKey('members.id'))
+    vice_director_id = db.Column(Integer, ForeignKey('members.id'))
+    secretary_id = db.Column(Integer, ForeignKey('members.id'))
+    treasurer_id = db.Column(Integer, ForeignKey('members.id'))
+    logo_url = db.Column(String(255))
+    active = db.Column(Boolean, default=True)
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+    updated_at = db.Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Relationships
+    director = relationship("Member", foreign_keys=[director_id])
+    vice_director = relationship("Member", foreign_keys=[vice_director_id])
+    secretary = relationship("Member", foreign_keys=[secretary_id])
+    treasurer = relationship("Member", foreign_keys=[treasurer_id])
