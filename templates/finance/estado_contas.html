@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Estado de Contas - Tesouraria{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-file-invoice-dollar text-primary me-2"></i>
+            Estado de Contas
+        </h1>
+        <p class="text-muted">Extrato detalhado de todas as movimentacoes</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <button class="btn btn-success" onclick="window.print()">
+            <i class="fas fa-print me-2"></i>Imprimir
+        </button>
+    </div>
+</div>
+
+<!-- Date Filter -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="start_date" class="form-label">Data Inicial</label>
+                        <input type="date" class="form-control" id="start_date" name="start_date" 
+                               value="{{ start_date or '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="end_date" class="form-label">Data Final</label>
+                        <input type="date" class="form-control" id="end_date" name="end_date" 
+                               value="{{ end_date or '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter me-2"></i>Filtrar
+                            </button>
+                            <a href="{{ url_for('finance_estado_contas') }}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Limpar
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Balance Card -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card {% if final_balance >= 0 %}bg-success{% else %}bg-danger{% endif %} text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h4>Saldo Final do Periodo</h4>
+                        <p class="mb-0">
+                            {% if start_date and end_date %}
+                                De {{ start_date }} ate {{ end_date }}
+                            {% elif start_date %}
+                                A partir de {{ start_date }}
+                            {% elif end_date %}
+                                Ate {{ end_date }}
+                            {% else %}
+                                Todas as transacoes
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <h2>R$ {{ "%.2f"|format(final_balance) }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transaction Statement -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list me-2"></i>Extrato de Movimentacoes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if transaction_data %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Data</th>
+                                <th>Descricao</th>
+                                <th>Categoria</th>
+                                <th class="text-end">Entrada</th>
+                                <th class="text-end">Saida</th>
+                                <th class="text-end">Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in transaction_data %}
+                            <tr>
+                                <td>{{ item.transaction.transaction_date.strftime('%d/%m/%Y') }}</td>
+                                <td>
+                                    <strong>{{ item.transaction.description }}</strong>
+                                    {% if item.transaction.reference_number %}
+                                    <small class="text-muted d-block">Ref: {{ item.transaction.reference_number }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge" style="background-color: {{ item.transaction.category.color or '#6c757d' }};">
+                                        {{ item.transaction.category.name }}
+                                    </span>
+                                </td>
+                                <td class="text-end text-success">
+                                    {% if item.transaction.transaction_type == 'income' %}
+                                        R$ {{ "%.2f"|format(item.transaction.amount) }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-danger">
+                                    {% if item.transaction.transaction_type == 'expense' %}
+                                        R$ {{ "%.2f"|format(item.transaction.amount) }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-end fw-bold {% if item.running_balance >= 0 %}text-primary{% else %}text-danger{% endif %}">
+                                    R$ {{ "%.2f"|format(item.running_balance) }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-primary">
+                            <tr>
+                                <th colspan="5" class="text-end">SALDO FINAL:</th>
+                                <th class="text-end">R$ {{ "%.2f"|format(final_balance) }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-file-invoice-dollar fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhuma transacao encontrada</h5>
+                    <p class="text-muted">Ajuste os filtros de data ou registre novas transacoes.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, nav, form { display: none !important; }
+    .card { border: 1px solid #dee2e6 !important; box-shadow: none !important; }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Cantinho da Unidade {{ unit.name }} - Secretaria{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-star text-warning me-2"></i>
+            Cantinho da Unidade: {{ unit.name }}
+        </h1>
+        <p class="text-muted">Acompanhamento de desempenho dos desbravadores</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('units_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<!-- Unit Info Card -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card" style="border-left: 5px solid {{ unit.color or '#0d6efd' }};">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h4>{{ unit.name }}</h4>
+                        {% if unit.motto %}
+                        <p class="fst-italic mb-2">"{{ unit.motto }}"</p>
+                        {% endif %}
+                        <div>
+                            {% if unit.leader %}
+                            <span class="badge bg-primary me-2">
+                                <i class="fas fa-user-tie me-1"></i>Lider: {{ unit.leader.name }}
+                            </span>
+                            {% endif %}
+                            {% if unit.counselor %}
+                            <span class="badge bg-info">
+                                <i class="fas fa-user me-1"></i>Conselheiro: {{ unit.counselor.name }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="display-4">
+                            <span class="badge" style="background-color: {{ unit.color or '#0d6efd' }};">
+                                {{ member_performance|length }} membros
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Members Performance -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Desempenho dos Membros
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if member_performance %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Membro</th>
+                                <th>Funcao</th>
+                                <th class="text-center">Presenca</th>
+                                <th class="text-center">Participacao</th>
+                                <th class="text-center">Uniforme</th>
+                                <th class="text-center">Comportamento</th>
+                                <th class="text-center">Memorizacao</th>
+                                <th class="text-center">Total</th>
+                                <th>Acoes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mp in member_performance %}
+                            <tr>
+                                <td><strong>{{ mp.member.name }}</strong></td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ mp.role }}</span>
+                                </td>
+                                {% if mp.performance %}
+                                <td class="text-center">
+                                    <span class="badge {% if mp.performance.attendance_score >= 7 %}bg-success{% elif mp.performance.attendance_score >= 5 %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ mp.performance.attendance_score }}/10
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if mp.performance.participation_score >= 7 %}bg-success{% elif mp.performance.participation_score >= 5 %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ mp.performance.participation_score }}/10
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if mp.performance.uniform_score >= 7 %}bg-success{% elif mp.performance.uniform_score >= 5 %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ mp.performance.uniform_score }}/10
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if mp.performance.behavior_score >= 7 %}bg-success{% elif mp.performance.behavior_score >= 5 %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ mp.performance.behavior_score }}/10
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if mp.performance.memorization_score >= 7 %}bg-success{% elif mp.performance.memorization_score >= 5 %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ mp.performance.memorization_score }}/10
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    {% set total = mp.performance.attendance_score + mp.performance.participation_score + mp.performance.uniform_score + mp.performance.behavior_score + mp.performance.memorization_score %}
+                                    <span class="badge bg-primary fs-6">{{ total }}/50</span>
+                                </td>
+                                {% else %}
+                                <td class="text-center" colspan="6">
+                                    <span class="text-muted">Sem avaliacao</span>
+                                </td>
+                                {% endif %}
+                                <td>
+                                    <a href="{{ url_for('unit_evaluate_member', unit_id=unit.id, member_id=mp.member.id) }}" 
+                                       class="btn btn-sm btn-primary">
+                                        <i class="fas fa-clipboard-check me-1"></i>Avaliar
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum membro na unidade</h5>
+                    <p class="text-muted">Adicione membros a esta unidade para registrar desempenho.</p>
+                    <a href="{{ url_for('unit_detail', id=unit.id) }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Adicionar Membros
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Legend -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6><i class="fas fa-info-circle me-2"></i>Legenda de Pontuacao</h6>
+                <div class="row">
+                    <div class="col-md-4">
+                        <span class="badge bg-success me-2">7-10</span> Excelente/Bom
+                    </div>
+                    <div class="col-md-4">
+                        <span class="badge bg-warning me-2">5-6</span> Regular
+                    </div>
+                    <div class="col-md-4">
+                        <span class="badge bg-danger me-2">0-4</span> Precisa melhorar
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

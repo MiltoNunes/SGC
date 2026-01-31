@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}{% if unit %}Editar Unidade{% else %}Nova Unidade{% endif %} - Secretaria{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-{% if unit %}edit{% else %}plus{% endif %} text-primary me-2"></i>
+            {% if unit %}Editar Unidade: {{ unit.name }}{% else %}Nova Unidade{% endif %}
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('units_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-{% if unit %}6{% else %}12{% endif %}">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Dados da Unidade
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('unit_save') }}">
+                    {% if unit %}
+                        <input type="hidden" name="id" value="{{ unit.id }}">
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nome da Unidade *</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ unit.name if unit else '' }}" required
+                               placeholder="Ex: Aguias, Leoes, Tigres...">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="motto" class="form-label">Lema</label>
+                        <input type="text" class="form-control" id="motto" name="motto" 
+                               value="{{ unit.motto if unit else '' }}"
+                               placeholder="Ex: Sempre alerta!">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="color" class="form-label">Cor da Unidade</label>
+                        <input type="color" class="form-control form-control-color" id="color" name="color" 
+                               value="{{ unit.color if unit else '#0d6efd' }}" style="width: 100px;">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="leader_id" class="form-label">Lider</label>
+                                <select class="form-select" id="leader_id" name="leader_id">
+                                    <option value="">Selecione...</option>
+                                    {% for leader in leaders %}
+                                    <option value="{{ leader.id }}" 
+                                            {% if unit and unit.leader_id == leader.id %}selected{% endif %}>
+                                        {{ leader.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="counselor_id" class="form-label">Conselheiro</label>
+                                <select class="form-select" id="counselor_id" name="counselor_id">
+                                    <option value="">Selecione...</option>
+                                    {% for leader in leaders %}
+                                    <option value="{{ leader.id }}" 
+                                            {% if unit and unit.counselor_id == leader.id %}selected{% endif %}>
+                                        {{ leader.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Descricao</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                                  placeholder="Descricao da unidade...">{{ unit.description if unit else '' }}</textarea>
+                    </div>
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>
+                            {% if unit %}Atualizar{% else %}Criar{% endif %} Unidade
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    {% if unit %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users me-2"></i>Membros da Unidade
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if unit_members %}
+                <ul class="list-group list-group-flush mb-3">
+                    {% for um in unit_members %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ um.member.name }}</strong>
+                            <span class="badge bg-secondary ms-2">{{ um.role }}</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted text-center">Nenhum membro na unidade</p>
+                {% endif %}
+                
+                <hr>
+                
+                <form method="POST" action="{{ url_for('unit_add_member', unit_id=unit.id) }}">
+                    <h6>Adicionar Membro</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <select class="form-select form-select-sm" name="member_id" required>
+                                <option value="">Selecione...</option>
+                                {% for pathfinder in pathfinders %}
+                                <option value="{{ pathfinder.id }}">{{ pathfinder.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select form-select-sm" name="role">
+                                <option value="member">Membro</option>
+                                <option value="captain">Capitao</option>
+                                <option value="secretary">Secretario</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-sm btn-success w-100">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-body text-center">
+                <a href="{{ url_for('unit_corner', unit_id=unit.id) }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-star me-2"></i>Ir para Cantinho da Unidade
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

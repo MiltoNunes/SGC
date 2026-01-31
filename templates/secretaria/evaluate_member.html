@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Avaliar {{ member.name }} - Cantinho da Unidade{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-clipboard-check text-primary me-2"></i>
+            Avaliar: {{ member.name }}
+        </h1>
+        <p class="text-muted">Unidade: {{ unit.name }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('unit_corner', unit_id=unit.id) }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar ao Cantinho
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-star me-2"></i>Nova Avaliacao
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('unit_evaluation_save') }}">
+                    <input type="hidden" name="unit_id" value="{{ unit.id }}">
+                    <input type="hidden" name="member_id" value="{{ member.id }}">
+                    
+                    <div class="mb-3">
+                        <label for="evaluation_date" class="form-label">Data da Avaliacao *</label>
+                        <input type="date" class="form-control" id="evaluation_date" name="evaluation_date" 
+                               value="{{ date.today() }}" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="attendance_score" class="form-label">
+                                    <i class="fas fa-calendar-check text-success me-1"></i>Presenca (0-10)
+                                </label>
+                                <input type="range" class="form-range" id="attendance_score" name="attendance_score" 
+                                       min="0" max="10" value="5" oninput="document.getElementById('attendance_value').textContent = this.value">
+                                <span class="badge bg-primary" id="attendance_value">5</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="participation_score" class="form-label">
+                                    <i class="fas fa-hand-paper text-info me-1"></i>Participacao (0-10)
+                                </label>
+                                <input type="range" class="form-range" id="participation_score" name="participation_score" 
+                                       min="0" max="10" value="5" oninput="document.getElementById('participation_value').textContent = this.value">
+                                <span class="badge bg-primary" id="participation_value">5</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="uniform_score" class="form-label">
+                                    <i class="fas fa-tshirt text-warning me-1"></i>Uniforme (0-10)
+                                </label>
+                                <input type="range" class="form-range" id="uniform_score" name="uniform_score" 
+                                       min="0" max="10" value="5" oninput="document.getElementById('uniform_value').textContent = this.value">
+                                <span class="badge bg-primary" id="uniform_value">5</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="behavior_score" class="form-label">
+                                    <i class="fas fa-heart text-danger me-1"></i>Comportamento (0-10)
+                                </label>
+                                <input type="range" class="form-range" id="behavior_score" name="behavior_score" 
+                                       min="0" max="10" value="5" oninput="document.getElementById('behavior_value').textContent = this.value">
+                                <span class="badge bg-primary" id="behavior_value">5</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="memorization_score" class="form-label">
+                                    <i class="fas fa-brain text-purple me-1"></i>Memorizacao (0-10)
+                                </label>
+                                <input type="range" class="form-range" id="memorization_score" name="memorization_score" 
+                                       min="0" max="10" value="5" oninput="document.getElementById('memorization_value').textContent = this.value">
+                                <span class="badge bg-primary" id="memorization_value">5</span>
+                                <small class="text-muted d-block">Ideais, lema, voto, lei, etc.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="activities_completed" class="form-label">
+                                    <i class="fas fa-tasks text-success me-1"></i>Atividades Completadas
+                                </label>
+                                <input type="number" class="form-control" id="activities_completed" name="activities_completed" 
+                                       min="0" value="0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Observacoes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3"
+                                  placeholder="Observacoes sobre o desempenho do desbravador..."></textarea>
+                    </div>
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Registrar Avaliacao
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Avaliacoes Anteriores
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if previous_evaluations %}
+                <ul class="list-group list-group-flush">
+                    {% for eval in previous_evaluations %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ eval.evaluation_date.strftime('%d/%m/%Y') }}</strong>
+                            {% set total = eval.attendance_score + eval.participation_score + eval.uniform_score + eval.behavior_score + eval.memorization_score %}
+                            <span class="badge bg-primary">{{ total }}/50</span>
+                        </div>
+                        <small class="text-muted">
+                            P:{{ eval.attendance_score }} Pa:{{ eval.participation_score }} 
+                            U:{{ eval.uniform_score }} C:{{ eval.behavior_score }} M:{{ eval.memorization_score }}
+                        </small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted text-center">Nenhuma avaliacao anterior</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3 bg-light">
+            <div class="card-body">
+                <h6><i class="fas fa-info-circle me-2"></i>Criterios de Avaliacao</h6>
+                <ul class="small text-muted mb-0">
+                    <li><strong>Presenca:</strong> Frequencia nas reunioes</li>
+                    <li><strong>Participacao:</strong> Engajamento nas atividades</li>
+                    <li><strong>Uniforme:</strong> Uso correto e completo</li>
+                    <li><strong>Comportamento:</strong> Atitude e respeito</li>
+                    <li><strong>Memorizacao:</strong> Ideais, lema, voto, lei</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

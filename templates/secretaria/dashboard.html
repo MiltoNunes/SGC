@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Secretaria - Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-clipboard-list text-primary me-2"></i>
+            Secretaria
+        </h1>
+        <p class="text-muted">Gestao de cadastros, unidades e documentacao do clube</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('member_new') }}" class="btn btn-success">
+            <i class="fas fa-user-plus me-2"></i>Novo Membro
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-2x mb-2"></i>
+                <h3>{{ total_members }}</h3>
+                <p class="mb-0">Total Membros</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-child fa-2x mb-2"></i>
+                <h3>{{ total_pathfinders }}</h3>
+                <p class="mb-0">Desbravadores</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-user-tie fa-2x mb-2"></i>
+                <h3>{{ total_leaders }}</h3>
+                <p class="mb-0">Lideres</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-flag fa-2x mb-2"></i>
+                <h3>{{ total_units }}</h3>
+                <p class="mb-0">Unidades</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt text-warning me-2"></i>Acoes Rapidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('members_list') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-users me-2"></i>Ver Membros
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('units_list') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-flag me-2"></i>Ver Unidades
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('club_info') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-building me-2"></i>Dados do Clube
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('unit_new') }}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-plus me-2"></i>Nova Unidade
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Members -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user-clock me-2"></i>Cadastros Recentes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_members %}
+                <ul class="list-group list-group-flush">
+                    {% for member in recent_members %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ member.name }}</strong>
+                            <small class="text-muted d-block">
+                                {{ member.member_type|title }} - {{ member.registration_date.strftime('%d/%m/%Y') if member.registration_date else '' }}
+                            </small>
+                        </div>
+                        <a href="{{ url_for('member_detail', id=member.id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted text-center">Nenhum membro cadastrado</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Units Overview -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-flag me-2"></i>Unidades do Clube
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if units %}
+                <ul class="list-group list-group-flush">
+                    {% for unit in units %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ unit.name }}</strong>
+                            {% if unit.color %}
+                            <span class="badge ms-2" style="background-color: {{ unit.color }};">&nbsp;</span>
+                            {% endif %}
+                            <small class="text-muted d-block">
+                                {% if unit.leader %}Lider: {{ unit.leader.name }}{% endif %}
+                            </small>
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{{ url_for('unit_corner', unit_id=unit.id) }}" class="btn btn-outline-success" title="Cantinho">
+                                <i class="fas fa-star"></i>
+                            </a>
+                            <a href="{{ url_for('unit_detail', id=unit.id) }}" class="btn btn-outline-primary" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted text-center">Nenhuma unidade cadastrada</p>
+                <div class="text-center">
+                    <a href="{{ url_for('unit_new') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Criar Primeira Unidade
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
