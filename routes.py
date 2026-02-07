@@ -145,9 +145,108 @@ def specialty_members(specialty_id):
 # Spiritual activities routes
 @app.route('/spiritual/bible_year')
 def bible_year():
-    """Bible Year tracking"""
-    activities = SpiritualActivity.query.filter_by(activity_type='bible_year').join(Member).filter_by(active=True).all()
-    return render_template('spiritual/bible_year.html', activities=activities)
+    """Bible Year tracking dashboard"""
+    # Get overall stats
+    total_pathfinders = Member.query.filter_by(member_type='pathfinder', active=True).count()
+    today = date.today()
+    
+    # Get all members for selection
+    all_members = Member.query.filter_by(active=True).order_by(Member.name).all()
+    
+    # Get current reading
+    current_reading = BibleReadingPlan.query.filter_by(reading_date=today).first()
+    
+    # Get completion stats for today
+    today_completions = 0
+    if current_reading:
+        today_completions = MemberBibleProgress.query.filter_by(
+            reading_id=current_reading.id, 
+            completed=True
+        ).count()
+    
+    # Get latest progress from members
+    members_progress = db.session.query(
+        Member, 
+        func.count(MemberBibleProgress.id).label('completed_days')
+    ).join(MemberBibleProgress, Member.id == MemberBibleProgress.member_id)\
+     .filter(Member.active == True, MemberBibleProgress.completed == True)\
+     .group_by(Member.id).all()
+    
+    return render_template('spiritual/bible_year.html', 
+                         current_reading=current_reading,
+                         today_completions=today_completions,
+                         total_pathfinders=total_pathfinders,
+                         members_progress=members_progress,
+                         members_list_all=all_members,
+                         today=today)
+
+@app.route('/spiritual/bible_year/plan')
+def bible_year_plan():
+    """Bible Year Reading Plan View"""
+    plan = BibleReadingPlan.query.order_by(BibleReadingPlan.reading_date).all()
+    return render_template('spiritual/bible_year_plan.html', plan=plan)
+
+@app.route('/spiritual/bible_year/mark_completed', methods=['POST'])
+def bible_mark_completed():
+    """Mark a reading as completed for a member"""
+    member_id = request.form.get('member_id')
+    reading_id = request.form.get('reading_id')
+    
+    if not member_id or not reading_id:
+        flash('Dados invalidos', 'error')
+        return redirect(url_for('bible_year'))
+        
+    progress = MemberBibleProgress.query.filter_by(
+        member_id=member_id, 
+        reading_id=reading_id
+    ).first()
+    
+    if not progress:
+        progress = MemberBibleProgress(
+            member_id=member_id,
+            reading_id=reading_id,
+            completed=True,
+            completed_date=datetime.utcnow()
+        )
+        db.session.add(progress)
+    else:
+        progress.completed = True
+        progress.completed_date = datetime.utcnow()
+        
+    try:
+        db.session.commit()
+        flash('Leitura registrada com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao registrar leitura: {str(e)}', 'error')
+        
+    return redirect(url_for('bible_year'))
+
+@app.route('/spiritual/bible_year/initialize_plan')
+def initialize_bible_plan():
+    """Initialize a sample bible reading plan for the year"""
+    try:
+        # Sample data for initial plan
+        today = date.today()
+        # Just a few days for demonstration
+        sample_readings = [
+            (today, "Genesis 1-3"),
+            (date(today.year, today.month, today.day + 1 if today.day < 28 else today.day), "Genesis 4-6"),
+            # Add more or use a full dataset in a real production environment
+        ]
+        
+        for r_date, r_text in sample_readings:
+            if not BibleReadingPlan.query.filter_by(reading_date=r_date).first():
+                new_r = BibleReadingPlan(reading_date=r_date, books_chapters=r_text)
+                db.session.add(new_r)
+        
+        db.session.commit()
+        flash('Plano de leitura inicializado!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao inicializar plano: {str(e)}', 'error')
+        
+    return redirect(url_for('bible_year'))
 
 @app.route('/spiritual/contests')
 def contests():

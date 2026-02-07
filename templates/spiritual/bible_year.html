@@ -1,128 +1,128 @@
 {% extends "base.html" %}
 
-{% block title %}Ano Bíblico - Atividades Espirituais{% endblock %}
+{% block title %}Ano Biblico - Espiritual{% endblock %}
 
 {% block content %}
 <div class="row mb-4">
     <div class="col-md-8">
         <h1 class="h2 mb-3">
-            <i class="fas fa-book-open text-primary me-2"></i>
-            Ano Bíblico
+            <i class="fas fa-book text-primary me-2"></i>
+            Ano Biblico
         </h1>
-        <p class="text-muted">Acompanhamento da leitura anual da Bíblia</p>
+        <p class="text-muted">Gestao do projeto de leitura da Biblia</p>
     </div>
     <div class="col-md-4 text-end">
-        <button class="btn btn-primary" disabled>
-            <i class="fas fa-plus me-2"></i>Nova Atividade
-        </button>
+        <a href="{{ url_for('bible_year_plan') }}" class="btn btn-primary">
+            <i class="fas fa-calendar-alt me-2"></i>Ver Plano Completo
+        </a>
     </div>
 </div>
 
-<!-- Statistics Cards -->
+<!-- Current Reading Stats -->
 <div class="row mb-4">
-    <div class="col-md-3 mb-3">
-        <div class="card bg-primary text-white">
-            <div class="card-body text-center">
-                <h4>{{ activities|length }}</h4>
-                <p class="mb-0">Participantes Ativos</p>
+    <div class="col-md-6">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body">
+                <h5><i class="fas fa-bookmark me-2"></i>Leitura de Hoje</h5>
+                {% if current_reading %}
+                <h2 class="display-6">{{ current_reading.books_chapters }}</h2>
+                <p>{{ current_reading.reading_date.strftime('%d de %B de %Y') }}</p>
+                {% else %}
+                <p>Nenhuma leitura definida para hoje.</p>
+                <a href="{{ url_for('initialize_bible_plan') }}" class="btn btn-outline-light btn-sm">Inicializar Plano Exemplo</a>
+                {% endif %}
             </div>
         </div>
     </div>
-    <div class="col-md-3 mb-3">
-        <div class="card bg-success text-white">
-            <div class="card-body text-center">
-                <h4>{{ activities|selectattr("status", "equalto", "completed")|list|length }}</h4>
-                <p class="mb-0">Concluídos</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-3">
-        <div class="card bg-warning text-dark">
-            <div class="card-body text-center">
-                <h4>{{ activities|selectattr("status", "equalto", "active")|list|length }}</h4>
-                <p class="mb-0">Em Andamento</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-3">
-        <div class="card bg-info text-white">
-            <div class="card-body text-center">
-                <h4>
-                    {% set total_progress = activities|sum(attribute='progress') %}
-                    {% if activities|length > 0 %}
-                        {{ (total_progress / activities|length)|round|int }}%
-                    {% else %}
-                        0%
-                    {% endif %}
-                </h4>
-                <p class="mb-0">Progresso Médio</p>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5><i class="fas fa-check-circle text-success me-2"></i>Engajamento Hoje</h5>
+                <div class="d-flex align-items-center mt-3">
+                    <div class="flex-grow-1">
+                        <div class="progress" style="height: 25px;">
+                            {% set percent = (today_completions / total_pathfinders * 100) if total_pathfinders > 0 else 0 %}
+                            <div class="progress-bar bg-success" style="width: {{ percent }}%;">
+                                {{ percent|round|int }}%
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ms-3">
+                        <span class="h4">{{ today_completions }}/{{ total_pathfinders }}</span>
+                    </div>
+                </div>
+                <p class="text-muted small mt-2">Desbravadores que completaram a leitura de hoje</p>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Activities List -->
+<!-- Quick Register -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0"><i class="fas fa-plus me-2"></i>Registrar Leitura</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('bible_mark_completed') }}" method="POST" class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label">Desbravador</label>
+                        <select name="member_id" class="form-select" required>
+                            <option value="">Selecione...</option>
+                            {% for member in members_list_all if member.member_type == 'pathfinder' %}
+                            <option value="{{ member.id }}">{{ member.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Leitura</label>
+                        <select name="reading_id" class="form-select" required>
+                            {% if current_reading %}
+                            <option value="{{ current_reading.id }}">Hoje: {{ current_reading.books_chapters }}</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-check me-1"></i>Confirmar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ranking/Progress -->
 <div class="row">
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5 class="card-title mb-0">
-                    <i class="fas fa-list me-2"></i>Participantes do Ano Bíblico
-                </h5>
+                <h5 class="card-title mb-0"><i class="fas fa-trophy text-warning me-2"></i>Ranking de Leitura</h5>
             </div>
             <div class="card-body">
-                {% if activities %}
+                {% if members_progress %}
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-striped">
                         <thead>
                             <tr>
-                                <th>Membro</th>
-                                <th>Atividade</th>
-                                <th>Progresso</th>
-                                <th>Status</th>
-                                <th>Data de Início</th>
-                                <th>Data de Conclusão</th>
-                                <th>Ações</th>
+                                <th>Desbravador</th>
+                                <th>Dias Completados</th>
+                                <th>Acoes</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for activity in activities %}
+                            {% for member, days in members_progress %}
                             <tr>
+                                <td>{{ member.name }}</td>
                                 <td>
-                                    <strong>{{ activity.member.name }}</strong>
-                                    <small class="text-muted d-block">{{ activity.member.member_type.title() }}</small>
-                                </td>
-                                <td>{{ activity.activity_name }}</td>
-                                <td>
-                                    <div class="progress" style="height: 20px;">
-                                        <div class="progress-bar" role="progressbar" 
-                                             style="width: {{ activity.progress }}%" 
-                                             aria-valuenow="{{ activity.progress }}" 
-                                             aria-valuemin="0" aria-valuemax="100">
-                                            {{ activity.progress }}%
-                                        </div>
-                                    </div>
+                                    <span class="badge bg-primary">{{ days }} dias</span>
                                 </td>
                                 <td>
-                                    {% if activity.status == 'active' %}
-                                        <span class="badge bg-primary">Ativo</span>
-                                    {% elif activity.status == 'completed' %}
-                                        <span class="badge bg-success">Concluído</span>
-                                    {% elif activity.status == 'paused' %}
-                                        <span class="badge bg-warning">Pausado</span>
-                                    {% endif %}
-                                </td>
-                                <td>{{ activity.start_date.strftime('%d/%m/%Y') if activity.start_date else '-' }}</td>
-                                <td>{{ activity.completion_date.strftime('%d/%m/%Y') if activity.completion_date else '-' }}</td>
-                                <td>
-                                    <div class="btn-group btn-group-sm">
-                                        <button class="btn btn-outline-primary" title="Editar">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-outline-info" title="Atualizar Progresso">
-                                            <i class="fas fa-chart-line"></i>
-                                        </button>
-                                    </div>
+                                    <a href="{{ url_for('member_detail', id=member.id) }}" class="btn btn-sm btn-outline-info">
+                                        <i class="fas fa-user me-1"></i>Perfil
+                                    </a>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -130,14 +130,7 @@
                     </table>
                 </div>
                 {% else %}
-                <div class="text-center py-5">
-                    <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
-                    <h5 class="text-muted">Nenhuma atividade do Ano Bíblico registrada</h5>
-                    <p class="text-muted">Comece adicionando participantes para o Ano Bíblico.</p>
-                    <button class="btn btn-primary" disabled>
-                        <i class="fas fa-plus me-2"></i>Adicionar Primeira Atividade
-                    </button>
-                </div>
+                <p class="text-center py-4 text-muted">Nenhum progresso registrado ainda.</p>
                 {% endif %}
             </div>
         </div>

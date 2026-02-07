@@ -346,3 +346,27 @@ class UserPermission(db.Model):
     
     # Relationships
     user = relationship("User", back_populates="permissions")
+
+class BibleReadingPlan(db.Model):
+    """Model for annual bible reading plan"""
+    __tablename__ = 'bible_reading_plans'
+    
+    id = db.Column(Integer, primary_key=True)
+    reading_date = db.Column(Date, nullable=False, unique=True)
+    books_chapters = db.Column(String(200), nullable=False)  # Ex: "Genesis 1-3"
+    is_special = db.Column(Boolean, default=False)
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+
+class MemberBibleProgress(db.Model):
+    """Model for member's progress in bible reading"""
+    __tablename__ = 'member_bible_progress'
+    
+    id = db.Column(Integer, primary_key=True)
+    member_id = db.Column(Integer, ForeignKey('members.id'), nullable=False)
+    reading_id = db.Column(Integer, ForeignKey('bible_reading_plans.id'), nullable=False)
+    completed = db.Column(Boolean, default=False)
+    completed_date = db.Column(DateTime)
+    
+    # Relationships
+    member = relationship("Member")
+    reading = relationship("BibleReadingPlan")
