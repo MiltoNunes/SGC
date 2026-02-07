@@ -6,7 +6,7 @@ from models import (
     Specialty, SpecialtyProgress, SpiritualActivity, Ceremony, CeremonyCandidate,
     FinancialCategory, Transaction, SystemConfig,
     Unit, UnitMember, UnitMemberPerformance, ClubInfo,
-    User, UserPermission
+    User, UserPermission, BibleReadingPlan, MemberBibleProgress
 )
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import func, extract
