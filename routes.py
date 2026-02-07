@@ -136,13 +136,69 @@ def specialties_list():
     return render_template('specialties/list.html', categories=categories)
 
 @app.route('/specialties/<int:specialty_id>/members')
+@app.route('/specialties/<int:specialty_id>/members')
 def specialty_members(specialty_id):
     """List members working on a specific specialty"""
     specialty = Specialty.query.get_or_404(specialty_id)
     progress_records = SpecialtyProgress.query.filter_by(specialty_id=specialty_id).join(Member).filter_by(active=True).all()
-    return render_template('specialties/form.html', specialty=specialty, progress_records=progress_records)
+    # Get all members for selection
+    members = Member.query.filter_by(active=True).order_by(Member.name).all()
+    # Get all leaders for instructor selection
+    instructors = Member.query.filter(Member.member_type.in_(['leader', 'instructor']), Member.active==True).order_by(Member.name).all()
+    
+    return render_template('specialties/form.html', 
+                         specialty=specialty, 
+                         progress_records=progress_records,
+                         members=members,
+                         instructors=instructors)
 
-# Spiritual activities routes
+@app.route('/specialties/progress/save', methods=['POST'])
+def specialty_progress_save():
+    """Add or update specialty progress"""
+    specialty_id = request.form['specialty_id']
+    member_id = request.form['member_id']
+    status = request.form.get('status', 'started')
+    instructor_id = request.form.get('instructor_id')
+    
+    progress = SpecialtyProgress.query.filter_by(
+        member_id=member_id, 
+        specialty_id=specialty_id
+    ).first()
+    
+    if not progress:
+        progress = SpecialtyProgress(
+            member_id=member_id,
+            specialty_id=specialty_id,
+            status=status,
+            start_date=date.today()
+        )
+        db.session.add(progress)
+    else:
+        progress.status = status
+        
+    if status == 'completed' and not progress.completion_date:
+        progress.completion_date = date.today()
+    elif status == 'started':
+        progress.completion_date = None
+        
+    if instructor_id:
+        progress.instructor_id = instructor_id
+        
+    try:
+        db.session.commit()
+        flash('Progresso de especialidade atualizado!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao salvar: {str(e)}', 'error')
+        
+    return redirect(url_for('specialty_members', specialty_id=specialty_id))
+
+@app.route('/specialties/manage/<int:category_id>')
+def specialty_members_manage(category_id):
+    """List specialties in a category to manage members"""
+    category = SpecialtyCategory.query.get_or_404(category_id)
+    specialties = Specialty.query.filter_by(category_id=category_id, active=True).all()
+    return render_template('specialties/category_manage.html', category=category, specialties=specialties)
 @app.route('/spiritual/bible_year')
 def bible_year():
     """Bible Year tracking dashboard"""

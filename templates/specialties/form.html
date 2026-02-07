@@ -55,6 +55,33 @@
                 <strong>Requisitos:</strong>
                 <div class="mt-2">{{ specialty.requirements }}</div>
                 {% endif %}
+                
+                <hr>
+                <h6>Adicionar Membro à Especialidade</h6>
+                <form action="{{ url_for('specialty_progress_save') }}" method="POST" class="row g-2">
+                    <input type="hidden" name="specialty_id" value="{{ specialty.id }}">
+                    <div class="col-md-5">
+                        <select name="member_id" class="form-select form-select-sm" required>
+                            <option value="">Selecionar Desbravador...</option>
+                            {% for m in members %}
+                            <option value="{{ m.id }}">{{ m.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="instructor_id" class="form-select form-select-sm">
+                            <option value="">Selecionar Instrutor...</option>
+                            {% for inst in instructors %}
+                            <option value="{{ inst.id }}">{{ inst.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-sm btn-success w-100">
+                            <i class="fas fa-plus me-1"></i>Adicionar
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -104,12 +131,25 @@
                                 <td>{{ progress.instructor.name if progress.instructor else '-' }}</td>
                                 <td>
                                     <div class="btn-group btn-group-sm">
-                                        <button class="btn btn-outline-primary" title="Editar Progresso">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-outline-success" title="Marcar como Concluída">
-                                            <i class="fas fa-check"></i>
-                                        </button>
+                                        {% if progress.status == 'started' %}
+                                        <form action="{{ url_for('specialty_progress_save') }}" method="POST">
+                                            <input type="hidden" name="specialty_id" value="{{ specialty.id }}">
+                                            <input type="hidden" name="member_id" value="{{ progress.member_id }}">
+                                            <input type="hidden" name="status" value="completed">
+                                            <button type="submit" class="btn btn-outline-success" title="Marcar como Concluída">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <form action="{{ url_for('specialty_progress_save') }}" method="POST">
+                                            <input type="hidden" name="specialty_id" value="{{ specialty.id }}">
+                                            <input type="hidden" name="member_id" value="{{ progress.member_id }}">
+                                            <input type="hidden" name="status" value="started">
+                                            <button type="submit" class="btn btn-outline-warning" title="Voltar para Em Andamento">
+                                                <i class="fas fa-undo"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
                                     </div>
                                 </td>
                             </tr>

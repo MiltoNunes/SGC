@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Gerenciar {{ category.name }} - Especialidades{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-medal text-primary me-2"></i>
+            Gerenciar Categoria: {{ category.name }}
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('specialties_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header" style="background-color: {{ category.color }}; color: white;">
+                <h5 class="card-title mb-0">Especialidades Disponíveis</h5>
+            </div>
+            <div class="card-body">
+                {% if specialties %}
+                <div class="list-group">
+                    {% for s in specialties %}
+                    <a href="{{ url_for('specialty_members', specialty_id=s.id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ s.name }}</strong>
+                            <div class="small text-muted">Nível: {{ s.difficulty_level }}</div>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">
+                            {{ s.specialty_progress|length }} membros
+                        </span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">Nenhuma especialidade cadastrada nesta categoria.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
