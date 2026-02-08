@@ -354,13 +354,13 @@ def initialize_data():
         categories = [
             {'name': 'ADRA', 'abbreviation': 'ADRA', 'color': '#FF0000'},
             {'name': 'Artes e Habilidades Manuais', 'abbreviation': 'AHM', 'color': '#FF6600'},
-            {'name': 'Atividades Agrícolas e Afins', 'abbreviation': 'AAA', 'color': '#FFFF00'},
-            {'name': 'Atividades Missionárias e Comunitárias', 'abbreviation': 'AMC', 'color': '#00FF00'},
+            {'name': 'Atividades Agricolas e Afins', 'abbreviation': 'AAA', 'color': '#FFFF00'},
+            {'name': 'Atividades Missionarias e Comunitarias', 'abbreviation': 'AMC', 'color': '#00FF00'},
             {'name': 'Atividades Profissionais', 'abbreviation': 'AP', 'color': '#0066FF'},
             {'name': 'Atividades Recreativas', 'abbreviation': 'AR', 'color': '#6600FF'},
-            {'name': 'Ciência e Saúde', 'abbreviation': 'CS', 'color': '#FF00FF'},
+            {'name': 'Ciencia e Saude', 'abbreviation': 'CS', 'color': '#FF00FF'},
             {'name': 'Estudo da Natureza', 'abbreviation': 'EN', 'color': '#00FFFF'},
-            {'name': 'Habilidades Domésticas', 'abbreviation': 'HD', 'color': '#996633'},
+            {'name': 'Habilidades Domesticas', 'abbreviation': 'HD', 'color': '#996633'},
             {'name': 'Mestrados', 'abbreviation': 'ME', 'color': '#000000'}
         ]
         
@@ -374,6 +374,7 @@ def initialize_data():
         
     except Exception as e:
         db.session.rollback()
+        # Use a safe way to format error message without encoding issues
         flash(f'Erro ao inicializar dados: {str(e)}', 'error')
     
     return redirect(url_for('dashboard'))
