@@ -199,6 +199,33 @@ def specialty_members_manage(category_id):
     category = SpecialtyCategory.query.get_or_404(category_id)
     specialties = Specialty.query.filter_by(category_id=category_id, active=True).all()
     return render_template('specialties/category_manage.html', category=category, specialties=specialties)
+
+@app.route('/specialties/new', methods=['GET', 'POST'])
+def specialty_new():
+    """Create a new specialty"""
+    if request.method == 'POST':
+        name = request.form['name']
+        category_id = request.form['category_id']
+        requirements = request.form['requirements']
+        difficulty = request.form['difficulty_level']
+        
+        new_s = Specialty(
+            name=name,
+            category_id=category_id,
+            requirements=requirements,
+            difficulty_level=int(difficulty)
+        )
+        db.session.add(new_s)
+        try:
+            db.session.commit()
+            flash(f'Especialidade {name} cadastrada com sucesso!', 'success')
+            return redirect(url_for('specialty_members_manage', category_id=category_id))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Erro ao cadastrar: {str(e)}', 'error')
+            
+    categories = SpecialtyCategory.query.filter_by(active=True).all()
+    return render_template('specialties/specialty_form.html', categories=categories)
 @app.route('/spiritual/bible_year')
 def bible_year():
     """Bible Year tracking dashboard"""

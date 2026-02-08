@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Nova Especialidade - Especialidades{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-medal text-primary me-2"></i>
+            Cadastrar Nova Especialidade
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('specialties_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nome da Especialidade *</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="category_id" class="form-label">Categoria *</label>
+                        <select class="form-select" id="category_id" name="category_id" required>
+                            <option value="">Selecione...</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if request.args.get('category_id')|int == cat.id %}selected{% endif %}>
+                                {{ cat.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="difficulty_level" class="form-label">Nível de Dificuldade</label>
+                        <select class="form-select" id="difficulty_level" name="difficulty_level">
+                            <option value="1">Nível 1</option>
+                            <option value="2">Nível 2</option>
+                            <option value="3">Nível 3</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="requirements" class="form-label">Requisitos</label>
+                        <textarea class="form-control" id="requirements" name="requirements" rows="5" placeholder="Liste os requisitos da especialidade..."></textarea>
+                    </div>
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Salvar Especialidade
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
