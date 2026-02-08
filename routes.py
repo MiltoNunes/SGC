@@ -136,11 +136,13 @@ def specialties_list():
     return render_template('specialties/list.html', categories=categories)
 
 @app.route('/specialties/<int:specialty_id>/members')
-@app.route('/specialties/<int:specialty_id>/members')
 def specialty_members(specialty_id):
     """List members working on a specific specialty"""
     specialty = Specialty.query.get_or_404(specialty_id)
-    progress_records = SpecialtyProgress.query.filter_by(specialty_id=specialty_id).join(Member).filter_by(active=True).all()
+    # Specify onclause explicitly to avoid AmbiguousForeignKeysError
+    progress_records = SpecialtyProgress.query.filter_by(specialty_id=specialty_id)\
+        .join(Member, SpecialtyProgress.member_id == Member.id)\
+        .filter(Member.active == True).all()
     # Get all members for selection
     members = Member.query.filter_by(active=True).order_by(Member.name).all()
     # Get all leaders for instructor selection
