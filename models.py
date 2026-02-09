@@ -39,6 +39,7 @@ class ProgressiveClass(db.Model):
     age_max = db.Column(Integer)
     description = db.Column(Text)
     requirements = db.Column(Text)
+    color = db.Column(String(7))  # Hex color code
     active = db.Column(Boolean, default=True)
     
     # Relationships
