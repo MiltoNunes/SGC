@@ -15,8 +15,8 @@
 <div class="row">
     {% for class in classes %}
     <div class="col-md-4 mb-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-header bg-primary text-white">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-header text-white" style="background-color: {{ class.color or '#007bff' }};">
                 <h5 class="card-title mb-0">
                     <i class="fas fa-certificate me-2"></i>
                     {{ class.name }}

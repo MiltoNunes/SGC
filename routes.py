@@ -123,9 +123,8 @@ def class_members(class_id):
                          instructors=instructors)
 
 @app.route('/classes/<int:class_id>/add_member', methods=['POST'])
-def add_member_to_class():
+def add_member_to_class(class_id):
     """Add member to progressive class"""
-    class_id = request.form['class_id']
     member_id = request.form['member_id']
     
     # Check if member is already in this class
@@ -133,10 +132,19 @@ def add_member_to_class():
     if existing:
         flash('Membro já está inscrito nesta classe!', 'warning')
     else:
-        progress = ClassProgress(member_id=member_id, class_id=class_id)
+        progress = ClassProgress(
+            member_id=member_id, 
+            class_id=class_id,
+            status='started',
+            start_date=date.today()
+        )
         db.session.add(progress)
-        db.session.commit()
-        flash('Membro adicionado à classe com sucesso!', 'success')
+        try:
+            db.session.commit()
+            flash('Membro adicionado à classe com sucesso!', 'success')
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Erro ao adicionar: {str(e)}', 'error')
     
     return redirect(url_for('class_members', class_id=class_id))
 
@@ -378,12 +386,12 @@ def initialize_data():
     try:
         # Create progressive classes
         classes = [
-            {'name': 'Amigo', 'name_english': 'Friend', 'order': 1, 'age_min': 6, 'age_max': 9, 'color': '#0000FF'},
-            {'name': 'Companheiro', 'name_english': 'Companion', 'order': 2, 'age_min': 10, 'age_max': 11, 'color': '#FF0000'},
-            {'name': 'Pesquisador', 'name_english': 'Explorer', 'order': 3, 'age_min': 12, 'age_max': 13, 'color': '#008000'},
-            {'name': 'Pioneiro', 'name_english': 'Pioneer', 'order': 4, 'age_min': 16, 'age_max': 17, 'color': '#808080'},
-            {'name': 'Excursionista', 'name_english': 'Ranger', 'order': 5, 'age_min': 14, 'age_max': 15, 'color': '#800080'},
-            {'name': 'Guia', 'name_english': 'Guide', 'order': 6, 'age_min': 16, 'age_max': 99, 'color': '#FFFF00'}
+            {'name': 'Amigo', 'name_english': 'Friend', 'order': 1, 'age_min': 10, 'age_max': 10, 'color': '#0000FF'},
+            {'name': 'Companheiro', 'name_english': 'Companion', 'order': 2, 'age_min': 11, 'age_max': 11, 'color': '#FF0000'},
+            {'name': 'Pesquisador', 'name_english': 'Explorer', 'order': 3, 'age_min': 12, 'age_max': 12, 'color': '#008000'},
+            {'name': 'Pioneiro', 'name_english': 'Pioneer', 'order': 4, 'age_min': 13, 'age_max': 13, 'color': '#808080'},
+            {'name': 'Excursionista', 'name_english': 'Ranger', 'order': 5, 'age_min': 14, 'age_max': 14, 'color': '#800080'},
+            {'name': 'Guia', 'name_english': 'Guide', 'order': 6, 'age_min': 15, 'age_max': 15, 'color': '#FFFF00'}
         ]
         
         for class_data in classes:
@@ -394,6 +402,19 @@ def initialize_data():
             else:
                 existing_class.color = class_data['color']
                 existing_class.order = class_data['order']
+                existing_class.age_min = class_data['age_min']
+                existing_class.age_max = class_data['age_max']
+        
+        db.session.commit()
+        # Explicitly update all classes in the DB to ensure they have the right colors
+        for class_data in classes:
+            db.session.execute(
+                db.update(ProgressiveClass)
+                .where(ProgressiveClass.name == class_data['name'])
+                .values(color=class_data['color'])
+            )
+        db.session.commit()
+        flash('Dados iniciais e cores atualizados com sucesso!', 'success')
         
         # Create specialty categories
         categories = [

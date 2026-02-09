@@ -61,13 +61,14 @@
                 </h5>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ url_for('add_member_to_class') }}">
-                    <input type="hidden" name="class_id" value="{{ progressive_class.id }}">
+                <form method="POST" action="{{ url_for('add_member_to_class', class_id=progressive_class.id) }}">
                     <div class="row">
                         <div class="col-md-8">
                             <select class="form-select" name="member_id" required>
                                 <option value="">Selecione um membro...</option>
-                                <!-- This would be populated with active members -->
+                                {% for member in members %}
+                                <option value="{{ member.id }}">{{ member.name }}</option>
+                                {% endfor %}
                             </select>
                         </div>
                         <div class="col-md-4">
