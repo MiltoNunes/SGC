@@ -107,8 +107,20 @@ def classes_list():
 def class_members(class_id):
     """List members in a specific class"""
     progressive_class = ProgressiveClass.query.get_or_404(class_id)
-    progress_records = ClassProgress.query.filter_by(class_id=class_id).join(Member).filter_by(active=True).all()
-    return render_template('classes/form.html', progressive_class=progressive_class, progress_records=progress_records)
+    # Specify onclause explicitly to avoid AmbiguousForeignKeysError
+    progress_records = ClassProgress.query.filter_by(class_id=class_id)\
+        .join(Member, ClassProgress.member_id == Member.id)\
+        .filter(Member.active == True).all()
+    # Get all members for selection
+    members = Member.query.filter_by(active=True).order_by(Member.name).all()
+    # Get all leaders for instructor selection
+    instructors = Member.query.filter(Member.member_type.in_(['leader', 'instructor']), Member.active==True).order_by(Member.name).all()
+    
+    return render_template('classes/form.html', 
+                         progressive_class=progressive_class, 
+                         progress_records=progress_records,
+                         members=members,
+                         instructors=instructors)
 
 @app.route('/classes/<int:class_id>/add_member', methods=['POST'])
 def add_member_to_class():
@@ -366,18 +378,22 @@ def initialize_data():
     try:
         # Create progressive classes
         classes = [
-            {'name': 'Amigo', 'name_english': 'Friend', 'order': 1, 'age_min': 6, 'age_max': 9},
-            {'name': 'Companheiro', 'name_english': 'Companion', 'order': 2, 'age_min': 10, 'age_max': 11},
-            {'name': 'Pesquisador', 'name_english': 'Explorer', 'order': 3, 'age_min': 12, 'age_max': 13},
-            {'name': 'Excursionista', 'name_english': 'Ranger', 'order': 4, 'age_min': 14, 'age_max': 15},
-            {'name': 'Pioneiro', 'name_english': 'Pioneer', 'order': 5, 'age_min': 16, 'age_max': 17},
-            {'name': 'Guia', 'name_english': 'Guide', 'order': 6, 'age_min': 16, 'age_max': 99}
+            {'name': 'Amigo', 'name_english': 'Friend', 'order': 1, 'age_min': 6, 'age_max': 9, 'color': '#0000FF'},
+            {'name': 'Companheiro', 'name_english': 'Companion', 'order': 2, 'age_min': 10, 'age_max': 11, 'color': '#FF0000'},
+            {'name': 'Pesquisador', 'name_english': 'Explorer', 'order': 3, 'age_min': 12, 'age_max': 13, 'color': '#008000'},
+            {'name': 'Pioneiro', 'name_english': 'Pioneer', 'order': 4, 'age_min': 16, 'age_max': 17, 'color': '#808080'},
+            {'name': 'Excursionista', 'name_english': 'Ranger', 'order': 5, 'age_min': 14, 'age_max': 15, 'color': '#800080'},
+            {'name': 'Guia', 'name_english': 'Guide', 'order': 6, 'age_min': 16, 'age_max': 99, 'color': '#FFFF00'}
         ]
         
         for class_data in classes:
-            if not ProgressiveClass.query.filter_by(name=class_data['name']).first():
+            existing_class = ProgressiveClass.query.filter_by(name=class_data['name']).first()
+            if not existing_class:
                 new_class = ProgressiveClass(**class_data)
                 db.session.add(new_class)
+            else:
+                existing_class.color = class_data['color']
+                existing_class.order = class_data['order']
         
         # Create specialty categories
         categories = [
