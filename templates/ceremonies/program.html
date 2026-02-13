@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Programa - {{ ceremony.name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-list-ol text-primary me-2"></i>
+            Programa: {{ ceremony.name }}
+        </h1>
+        <p class="text-muted">{{ ceremony.date.strftime('%d/%m/%Y') }} - {{ ceremony.location }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('ceremonies_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">Adicionar Item ao Programa</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('ceremony_program_add') }}">
+                    <input type="hidden" name="ceremony_id" value="{{ ceremony.id }}">
+                    <div class="mb-3">
+                        <label class="form-label">Nome do Item *</label>
+                        <input type="text" class="form-control" name="item_name" required placeholder="Ex: Hino Inicial, Oração...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Responsável</label>
+                        <input type="text" class="form-control" name="responsible_name" placeholder="Ex: Unidade Órion, Diretor...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ordem</label>
+                        <input type="number" class="form-control" name="item_order" value="{{ (program_items|length + 1) }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-plus me-2"></i>Adicionar Item
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0">Cronograma da Cerimônia</h5>
+            </div>
+            <div class="card-body">
+                {% if program_items %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Item</th>
+                                <th>Responsável</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in program_items %}
+                            <tr>
+                                <td>{{ item.item_order }}</td>
+                                <td><strong>{{ item.item_name }}</strong></td>
+                                <td>{{ item.responsible_name or '-' }}</td>
+                                <td class="text-end">
+                                    <form method="POST" action="{{ url_for('ceremony_program_delete', id=item.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir este item?')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum item no programa</h5>
+                    <p class="text-muted">Adicione os itens para organizar a ordem da cerimônia.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

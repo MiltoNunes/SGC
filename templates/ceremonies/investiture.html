@@ -82,6 +82,9 @@
                                         <a href="{{ url_for('ceremony_candidates', ceremony_id=ceremony.id) }}" class="btn btn-outline-info" title="Ver Candidatos">
                                             <i class="fas fa-users"></i>
                                         </a>
+                                        <a href="{{ url_for('ceremony_program', ceremony_id=ceremony.id) }}" class="btn btn-outline-dark" title="Programa/Cronograma">
+                                            <i class="fas fa-list-ol"></i>
+                                        </a>
                                         <button class="btn btn-outline-success" title="Gerar Relatório">
                                             <i class="fas fa-file-pdf"></i>
                                         </button>

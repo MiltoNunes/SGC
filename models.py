@@ -142,6 +142,21 @@ class Ceremony(db.Model):
     
     # Relationships
     candidates = relationship("CeremonyCandidate", back_populates="ceremony")
+    program_items = relationship("CeremonyProgram", back_populates="ceremony", cascade="all, delete-orphan")
+
+class CeremonyProgram(db.Model):
+    """Model for ceremony program items (hymn, prayer, meditation, etc.)"""
+    __tablename__ = 'ceremony_programs'
+    
+    id = db.Column(Integer, primary_key=True)
+    ceremony_id = db.Column(Integer, ForeignKey('ceremonies.id'), nullable=False)
+    item_order = db.Column(Integer, default=0)
+    item_name = db.Column(String(100), nullable=False)  # Ex: "Hino Inicial", "Meditacao"
+    responsible_name = db.Column(String(100))  # Person responsible for the item
+    notes = db.Column(Text)
+    
+    # Relationships
+    ceremony = relationship("Ceremony", back_populates="program_items")
 
 class CeremonyCandidate(db.Model):
     """Model for ceremony candidates"""

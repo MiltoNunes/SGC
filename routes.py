@@ -465,6 +465,47 @@ def ceremony_candidate_approve(id):
     flash('Candidato aprovado!', 'success')
     return redirect(url_for('ceremony_candidates', ceremony_id=candidate.ceremony_id))
 
+@app.route('/ceremonies/<int:ceremony_id>/program')
+def ceremony_program(ceremony_id):
+    """Manage ceremony program items"""
+    ceremony = Ceremony.query.get_or_404(ceremony_id)
+    program_items = CeremonyProgram.query.filter_by(ceremony_id=ceremony_id).order_by(CeremonyProgram.item_order).all()
+    return render_template('ceremonies/program.html', ceremony=ceremony, program_items=program_items)
+
+@app.route('/ceremonies/program/add', methods=['POST'])
+def ceremony_program_add():
+    """Add item to ceremony program"""
+    ceremony_id = request.form['ceremony_id']
+    item_name = request.form['item_name']
+    responsible_name = request.form['responsible_name']
+    item_order = request.form.get('item_order', 0)
+    
+    new_item = CeremonyProgram(
+        ceremony_id=ceremony_id,
+        item_name=item_name,
+        responsible_name=responsible_name,
+        item_order=item_order
+    )
+    db.session.add(new_item)
+    try:
+        db.session.commit()
+        flash('Item adicionado ao programa!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash('Erro ao adicionar item.', 'error')
+    
+    return redirect(url_for('ceremony_program', ceremony_id=ceremony_id))
+
+@app.route('/ceremonies/program/delete/<int:id>', methods=['POST'])
+def ceremony_program_delete(id):
+    """Delete item from ceremony program"""
+    item = CeremonyProgram.query.get_or_404(id)
+    ceremony_id = item.ceremony_id
+    db.session.delete(item)
+    db.session.commit()
+    flash('Item removido do programa.', 'success')
+    return redirect(url_for('ceremony_program', ceremony_id=ceremony_id))
+
 # Reports routes
 @app.route('/reports/members')
 def reports_members():
