@@ -433,26 +433,28 @@ def ceremony_candidates(ceremony_id):
 @app.route('/ceremonies/candidates/add', methods=['POST'])
 def ceremony_candidate_add():
     """Add a candidate to a ceremony"""
-    ceremony_id = request.form['ceremony_id']
-    member_id = request.form['member_id']
-    candidate_type = request.form['candidate_type']
-    item_name = request.form.get('item_name', '')
-    
-    candidate = CeremonyCandidate(
-        ceremony_id=ceremony_id,
-        member_id=member_id,
-        candidate_type=candidate_type,
-        item_name=item_name
-    )
-    db.session.add(candidate)
     try:
+        ceremony_id = request.form['ceremony_id']
+        member_id = request.form['member_id']
+        candidate_type = request.form['candidate_type']
+        item_name = request.form.get('item_name', '')
+        
+        candidate = CeremonyCandidate(
+            ceremony_id=ceremony_id,
+            member_id=member_id,
+            candidate_type=candidate_type,
+            item_name=item_name
+        )
+        db.session.add(candidate)
         db.session.commit()
         flash('Candidato adicionado com sucesso!', 'success')
     except Exception as e:
         db.session.rollback()
-        flash(f'Erro ao adicionar: {str(e)}', 'error')
+        # Use a safe way to format error message without encoding issues
+        flash('Erro ao adicionar candidato: dados invalidos.', 'error')
+        app.logger.error(f"Error adding candidate: {str(e)}")
         
-    return redirect(url_for('ceremony_candidates', ceremony_id=ceremony_id))
+    return redirect(url_for('ceremony_candidates', ceremony_id=request.form.get('ceremony_id')))
 
 @app.route('/ceremonies/candidates/approve/<int:id>', methods=['POST'])
 def ceremony_candidate_approve(id):
