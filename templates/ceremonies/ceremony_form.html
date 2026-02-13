@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{% if ceremony %}Editar{% else %}Nova{% endif %} Cerimônia - Clube de Desbravadores{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-award text-primary me-2"></i>
+            {% if ceremony %}Editar{% else %}Agendar Nova{% endif %} Cerimônia
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('ceremonies_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nome da Cerimônia *</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ ceremony.name if ceremony else '' }}" required 
+                               placeholder="Ex: Investidura do 1º Semestre">
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="ceremony_type" class="form-label">Tipo de Cerimônia *</label>
+                            <select class="form-select" id="ceremony_type" name="ceremony_type" required>
+                                <option value="investiture" {% if ceremony and ceremony.ceremony_type == 'investiture' %}selected{% endif %}>Investidura</option>
+                                <option value="club_opening" {% if ceremony and ceremony.ceremony_type == 'club_opening' %}selected{% endif %}>Abertura de Clube</option>
+                                <option value="admission" {% if ceremony and ceremony.ceremony_type == 'admission' %}selected{% endif %}>Admissão</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="date" class="form-label">Data *</label>
+                            <input type="date" class="form-control" id="date" name="date" 
+                                   value="{{ ceremony.date.strftime('%Y-%m-%d') if ceremony else '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="location" class="form-label">Local</label>
+                        <input type="text" class="form-control" id="location" name="location" 
+                               value="{{ ceremony.location if ceremony else '' }}"
+                               placeholder="Ex: Igreja Central">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Descrição</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ ceremony.description if ceremony else '' }}</textarea>
+                    </div>
+                    
+                    {% if ceremony %}
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="planned" {% if ceremony.status == 'planned' %}selected{% endif %}>Planejada</option>
+                            <option value="completed" {% if ceremony.status == 'completed' %}selected{% endif %}>Concluída</option>
+                            <option value="cancelled" {% if ceremony.status == 'cancelled' %}selected{% endif %}>Cancelada</option>
+                        </select>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-save me-2"></i>Salvar Cerimônia
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Candidatos - {{ ceremony.name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h2 mb-3">
+            <i class="fas fa-users text-primary me-2"></i>
+            Candidatos: {{ ceremony.name }}
+        </h1>
+        <p class="text-muted">{{ ceremony.date.strftime('%d/%m/%Y') }} - {{ ceremony.location }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('ceremonies_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">Adicionar Candidato</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('ceremony_candidate_add') }}">
+                    <input type="hidden" name="ceremony_id" value="{{ ceremony.id }}">
+                    <div class="mb-3">
+                        <label class="form-label">Membro</label>
+                        <select class="form-select" name="member_id" required>
+                            <option value="">Selecione...</option>
+                            {% for member in members %}
+                            <option value="{{ member.id }}">{{ member.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Investidura</label>
+                        <select class="form-select" name="candidate_type" required>
+                            <option value="class">Classe Progressiva</option>
+                            <option value="specialty">Especialidade</option>
+                            <option value="admission">Admissão em Lenço</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nome do Item (Classe/Especialidade)</label>
+                        <input type="text" class="form-control" name="item_name" placeholder="Ex: Amigo ou Natação">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Adicionar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0">Candidatos Inscritos</h5>
+            </div>
+            <div class="card-body">
+                {% if candidates %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Membro</th>
+                                <th>Tipo</th>
+                                <th>Item</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in candidates %}
+                            <tr>
+                                <td>{{ c.member.name }}</td>
+                                <td>
+                                    {% if c.candidate_type == 'class' %}Classe
+                                    {% elif c.candidate_type == 'specialty' %}Especialidade
+                                    {% else %}Admissão{% endif %}
+                                </td>
+                                <td>{{ c.item_name }}</td>
+                                <td>
+                                    {% if c.approved %}
+                                    <span class="badge bg-success">Aprovado</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">Pendente</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if not c.approved %}
+                                    <form method="POST" action="{{ url_for('ceremony_candidate_approve', id=c.id) }}" class="d-inline">
+                                        <button class="btn btn-sm btn-success">Aprovar</button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted my-4">Nenhum candidato cadastrado.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

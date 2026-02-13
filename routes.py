@@ -366,11 +366,102 @@ def ceremonies_list():
     ceremonies = Ceremony.query.order_by(Ceremony.date.desc()).all()
     return render_template('ceremonies/investiture.html', ceremonies=ceremonies)
 
+@app.route('/ceremonies/new', methods=['GET', 'POST'])
+def ceremony_new():
+    """Create a new ceremony"""
+    if request.method == 'POST':
+        name = request.form['name']
+        ceremony_type = request.form['ceremony_type']
+        ceremony_date = datetime.strptime(request.form['date'], '%Y-%m-%d').date()
+        location = request.form['location']
+        description = request.form['description']
+        
+        new_c = Ceremony(
+            name=name,
+            ceremony_type=ceremony_type,
+            date=ceremony_date,
+            location=location,
+            description=description,
+            status='planned'
+        )
+        db.session.add(new_c)
+        try:
+            db.session.commit()
+            flash(f'Cerimônia {name} agendada com sucesso!', 'success')
+            return redirect(url_for('ceremonies_list'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Erro ao agendar: {str(e)}', 'error')
+            
+    return render_template('ceremonies/ceremony_form.html', ceremony=None)
+
+@app.route('/ceremonies/<int:ceremony_id>/edit', methods=['GET', 'POST'])
+def ceremony_edit(ceremony_id):
+    """Edit an existing ceremony"""
+    ceremony = Ceremony.query.get_or_404(ceremony_id)
+    if request.method == 'POST':
+        ceremony.name = request.form['name']
+        ceremony.ceremony_type = request.form['ceremony_type']
+        ceremony.date = datetime.strptime(request.form['date'], '%Y-%m-%d').date()
+        ceremony.location = request.form['location']
+        ceremony.description = request.form['description']
+        ceremony.status = request.form['status']
+        
+        try:
+            db.session.commit()
+            flash(f'Cerimônia {ceremony.name} atualizada!', 'success')
+            return redirect(url_for('ceremonies_list'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Erro ao atualizar: {str(e)}', 'error')
+            
+    return render_template('ceremonies/ceremony_form.html', ceremony=ceremony)
+
 @app.route('/ceremonies/<int:ceremony_id>/candidates')
 def ceremony_candidates(ceremony_id):
-    """List ceremony candidates"""
+    """List and manage candidates for a ceremony"""
     ceremony = Ceremony.query.get_or_404(ceremony_id)
-    return render_template('ceremonies/investiture.html', ceremony=ceremony)
+    candidates = CeremonyCandidate.query.filter_by(ceremony_id=ceremony_id).all()
+    # Get all members for selection
+    members = Member.query.filter_by(active=True).order_by(Member.name).all()
+    
+    return render_template('ceremonies/candidates.html', 
+                         ceremony=ceremony, 
+                         candidates=candidates,
+                         members=members)
+
+@app.route('/ceremonies/candidates/add', methods=['POST'])
+def ceremony_candidate_add():
+    """Add a candidate to a ceremony"""
+    ceremony_id = request.form['ceremony_id']
+    member_id = request.form['member_id']
+    candidate_type = request.form['candidate_type']
+    item_name = request.form.get('item_name', '')
+    
+    candidate = CeremonyCandidate(
+        ceremony_id=ceremony_id,
+        member_id=member_id,
+        candidate_type=candidate_type,
+        item_name=item_name
+    )
+    db.session.add(candidate)
+    try:
+        db.session.commit()
+        flash('Candidato adicionado com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao adicionar: {str(e)}', 'error')
+        
+    return redirect(url_for('ceremony_candidates', ceremony_id=ceremony_id))
+
+@app.route('/ceremonies/candidates/approve/<int:id>', methods=['POST'])
+def ceremony_candidate_approve(id):
+    """Approve a candidate for investiture"""
+    candidate = CeremonyCandidate.query.get_or_404(id)
+    candidate.approved = True
+    db.session.commit()
+    flash('Candidato aprovado!', 'success')
+    return redirect(url_for('ceremony_candidates', ceremony_id=candidate.ceremony_id))
 
 # Reports routes
 @app.route('/reports/members')
