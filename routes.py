@@ -507,6 +507,17 @@ def ceremony_program_delete(id):
     flash('Item removido do programa.', 'success')
     return redirect(url_for('ceremony_program', ceremony_id=ceremony_id))
 
+@app.route('/ceremonies/<int:ceremony_id>/report')
+def ceremony_report(ceremony_id):
+    """Generate ceremony report (printable view)"""
+    ceremony = Ceremony.query.get_or_404(ceremony_id)
+    candidates = CeremonyCandidate.query.filter_by(ceremony_id=ceremony_id).all()
+    program_items = CeremonyProgram.query.filter_by(ceremony_id=ceremony_id).order_by(CeremonyProgram.item_order).all()
+    return render_template('ceremonies/report.html', 
+                         ceremony=ceremony, 
+                         candidates=candidates, 
+                         program_items=program_items)
+
 # Reports routes
 @app.route('/reports/members')
 def reports_members():
