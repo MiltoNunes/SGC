@@ -12,9 +12,47 @@
         <p class="text-muted">Acompanhamento de concursos e competições espirituais</p>
     </div>
     <div class="col-md-4 text-end">
-        <button class="btn btn-primary" disabled>
-            <i class="fas fa-plus me-2"></i>Novo Concurso
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newContestModal">
+            <i class="fas fa-plus me-2"></i>Novo Participante
         </button>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="newContestModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Adicionar Participante ao Concurso</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('contest_add') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Desbravador</label>
+                        <select class="form-select" name="member_id" required>
+                            <option value="">Selecione...</option>
+                            {% for m in members %}
+                            <option value="{{ m.id }}">{{ m.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nome do Concurso</label>
+                        <select class="form-select" name="activity_name" required>
+                            <option value="Faça a Soma">Faça a Soma</option>
+                            <option value="Ano Bíblico">Ano Bíblico</option>
+                            <option value="História dos Desbravadores">História dos Desbravadores</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Adicionar</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -114,12 +152,33 @@
                                 </td>
                                 <td>
                                     <div class="btn-group btn-group-sm">
-                                        <button class="btn btn-outline-primary" title="Editar">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-outline-success" title="Adicionar Pontos">
+                                        <button class="btn btn-outline-success" title="Adicionar Pontos" 
+                                                data-bs-toggle="modal" data-bs-target="#addPointsModal{{ activity.id }}">
                                             <i class="fas fa-plus"></i>
                                         </button>
+                                    </div>
+
+                                    <!-- Points Modal -->
+                                    <div class="modal fade" id="addPointsModal{{ activity.id }}" tabindex="-1">
+                                        <div class="modal-dialog modal-sm">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Somar Pontos</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <form method="POST" action="{{ url_for('contest_add_points', id=activity.id) }}">
+                                                    <div class="modal-body">
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Quantidade de Pontos</label>
+                                                            <input type="number" class="form-control" name="points" required min="1">
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="submit" class="btn btn-success w-100">Somar Agora</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
                                     </div>
                                 </td>
                             </tr>

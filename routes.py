@@ -358,7 +358,47 @@ def initialize_bible_plan():
 def contests():
     """Contests tracking"""
     activities = SpiritualActivity.query.filter_by(activity_type='contest').join(Member).filter_by(active=True).all()
-    return render_template('spiritual/contests.html', activities=activities)
+    members = Member.query.filter_by(active=True).order_by(Member.name).all()
+    return render_template('spiritual/contests.html', activities=activities, members=members)
+
+@app.route('/spiritual/contests/add', methods=['POST'])
+def contest_add():
+    """Add a member to a contest"""
+    member_id = request.form['member_id']
+    activity_name = request.form['activity_name']
+    
+    # Check if already participating
+    existing = SpiritualActivity.query.filter_by(
+        member_id=member_id, 
+        activity_type='contest',
+        activity_name=activity_name
+    ).first()
+    
+    if existing:
+        flash('Membro já está participando deste concurso!', 'warning')
+    else:
+        new_activity = SpiritualActivity(
+            member_id=member_id,
+            activity_type='contest',
+            activity_name=activity_name,
+            status='active',
+            start_date=date.today()
+        )
+        db.session.add(new_activity)
+        db.session.commit()
+        flash('Participante adicionado com sucesso!', 'success')
+        
+    return redirect(url_for('contests'))
+
+@app.route('/spiritual/contests/add_points/<int:id>', methods=['POST'])
+def contest_add_points(id):
+    """Add points to a contest activity"""
+    activity = SpiritualActivity.query.get_or_404(id)
+    points = int(request.form.get('points', 0))
+    activity.progress += points
+    db.session.commit()
+    flash(f'{points} pontos adicionados!', 'success')
+    return redirect(url_for('contests'))
 
 # Ceremonies routes
 @app.route('/ceremonies')
