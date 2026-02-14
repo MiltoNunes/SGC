@@ -4,6 +4,7 @@ from app import app, db
 from models import (
     Member, ProgressiveClass, ClassProgress, SpecialtyCategory, 
     Specialty, SpecialtyProgress, SpiritualActivity, Ceremony, CeremonyCandidate,
+    CeremonyProgram,
     FinancialCategory, Transaction, SystemConfig,
     Unit, UnitMember, UnitMemberPerformance, ClubInfo,
     User, UserPermission, BibleReadingPlan, MemberBibleProgress
