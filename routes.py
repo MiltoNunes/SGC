@@ -446,9 +446,19 @@ def faca_a_soma():
             'left_text': 'Idade do batismo de Jesus',
             'left_val': 30,
             'right_img': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Book_of_Revelation_Apocalypse_of_John.jpg/300px-Book_of_Revelation_Apocalypse_of_John.jpg',
-            'right_text': 'Número de livros do Apocalipse',
-            'right_val': 1,
-            'sum': 31
+            'right_text': 'Número de capítulos do Apocalipse',
+            'right_val': 22,
+            'sum': 52
+        },
+        {
+            'id': 2,
+            'left_img': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/The_Creation_of_Adam_San_Pietro_in_Vincoli.jpg/300px-The_Creation_of_Adam_San_Pietro_in_Vincoli.jpg',
+            'left_text': 'Dias da criação',
+            'left_val': 6,
+            'right_img': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Ten_Commandments_at_Museum_of_the_Great_Synagogue.jpg/300px-Ten_Commandments_at_Museum_of_the_Great_Synagogue.jpg',
+            'right_text': 'Os Dez Mandamentos',
+            'right_val': 10,
+            'sum': 16
         }
     ]
     import random
