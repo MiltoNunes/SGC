@@ -400,6 +400,68 @@ def contest_add_points(id):
     flash(f'{points} pontos adicionados!', 'success')
     return redirect(url_for('contests'))
 
+@app.route('/spiritual/contests/faca-a-soma', methods=['GET', 'POST'])
+def faca_a_soma():
+    """Interactive 'Faça a Soma' contest"""
+    if request.method == 'POST':
+        member_id = request.form.get('member_id')
+        unit_id = request.form.get('unit_id')
+        answer = request.form.get('answer')
+        correct_answer = request.form.get('correct_answer')
+        
+        member = Member.query.get(member_id)
+        is_correct = answer == correct_answer
+        
+        if is_correct:
+            # Add points to member's contest activity
+            activity = SpiritualActivity.query.filter_by(
+                member_id=member_id, 
+                activity_type='contest', 
+                activity_name='Faça a Soma'
+            ).first()
+            if activity:
+                activity.progress += 10
+            
+            # Add performance score to unit
+            perf = UnitMemberPerformance(
+                unit_id=unit_id,
+                member_id=member_id,
+                evaluation_date=date.today(),
+                memorization_score=10,
+                notes="Acertou o 'Faça a Soma'"
+            )
+            db.session.add(perf)
+            db.session.commit()
+            flash(f'Parabéns {member.name}! Resposta correta. 10 pontos para sua unidade.', 'success')
+        else:
+            flash('Resposta incorreta. Continue estudando a Bíblia!', 'warning')
+            
+        return redirect(url_for('faca_a_soma'))
+
+    # Questions database (could be moved to a separate file/db table)
+    questions = [
+        {
+            'id': 1,
+            'left_img': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Baptism_of_Jesus_by_Piero_della_Francesca.jpg/300px-Baptism_of_Jesus_by_Piero_della_Francesca.jpg',
+            'left_text': 'Idade do batismo de Jesus',
+            'left_val': 30,
+            'right_img': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Book_of_Revelation_Apocalypse_of_John.jpg/300px-Book_of_Revelation_Apocalypse_of_John.jpg',
+            'right_text': 'Número de livros do Apocalipse',
+            'right_val': 1,
+            'sum': 31
+        }
+    ]
+    import random
+    question = random.choice(questions)
+    
+    units = Unit.query.filter_by(active=True).all()
+    members = Member.query.filter_by(active=True, member_type='pathfinder').all()
+    
+    return render_template('spiritual/faca_a_soma.html', 
+                         question=question, 
+                         units=units, 
+                         members=members)
+
 # Ceremonies routes
 @app.route('/ceremonies')
 def ceremonies_list():
@@ -533,7 +595,9 @@ def ceremony_program_add():
         flash('Item adicionado ao programa!', 'success')
     except Exception as e:
         db.session.rollback()
-        flash('Erro ao adicionar item.', 'error')
+        # Log the actual error for debugging
+        app.logger.error(f"Erro ao adicionar item ao programa: {str(e)}")
+        flash('Erro ao adicionar item ao programa.', 'error')
     
     return redirect(url_for('ceremony_program', ceremony_id=ceremony_id))
 
