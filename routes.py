@@ -419,8 +419,20 @@ def faca_a_soma():
                 activity_type='contest', 
                 activity_name='Faça a Soma'
             ).first()
-            if activity:
-                activity.progress += 10
+            
+            if not activity:
+                # Create the activity if it doesn't exist
+                activity = SpiritualActivity(
+                    member_id=member_id,
+                    activity_type='contest',
+                    activity_name='Faça a Soma',
+                    progress=0,
+                    status='active',
+                    start_date=date.today()
+                )
+                db.session.add(activity)
+            
+            activity.progress += 10
             
             # Add performance score to unit
             perf = UnitMemberPerformance(
@@ -442,10 +454,10 @@ def faca_a_soma():
     questions = [
         {
             'id': 1,
-            'left_img': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Baptism_of_Jesus_by_Piero_della_Francesca.jpg/300px-Baptism_of_Jesus_by_Piero_della_Francesca.jpg',
+            'left_img': '/static/img/batismo.jpg',
             'left_text': 'Idade do batismo de Jesus',
             'left_val': 30,
-            'right_img': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Book_of_Revelation_Apocalypse_of_John.jpg/300px-Book_of_Revelation_Apocalypse_of_John.jpg',
+            'right_img': '/static/img/apocalipse.jpg',
             'right_text': 'Número de capítulos do Apocalipse',
             'right_val': 22,
             'sum': 52
