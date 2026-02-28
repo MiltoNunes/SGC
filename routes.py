@@ -431,8 +431,9 @@ def faca_a_soma():
                     start_date=date.today()
                 )
                 db.session.add(activity)
+                db.session.flush() # Ensure ID is generated
             
-            activity.progress += 10
+            activity.progress = (activity.progress or 0) + 10
             
             # Add performance score to unit
             perf = UnitMemberPerformance(
@@ -443,8 +444,13 @@ def faca_a_soma():
                 notes="Acertou o 'Faça a Soma'"
             )
             db.session.add(perf)
-            db.session.commit()
-            flash(f'Parabéns {member.name}! Resposta correta. 10 pontos para sua unidade.', 'success')
+            try:
+                db.session.commit()
+                flash(f'Parabéns {member.name}! Resposta correta. 10 pontos para sua unidade.', 'success')
+            except Exception as e:
+                db.session.rollback()
+                app.logger.error(f"Erro ao salvar progresso: {str(e)}")
+                flash('Erro ao salvar sua pontuação.', 'error')
         else:
             flash('Resposta incorreta. Continue estudando a Bíblia!', 'warning')
             
