@@ -410,7 +410,7 @@ def faca_a_soma():
         correct_answer = request.form.get('correct_answer')
         
         member = Member.query.get(member_id)
-        is_correct = answer == correct_answer
+        is_correct = int(answer) == int(correct_answer)
         
         if is_correct:
             # Add points to member's contest activity
