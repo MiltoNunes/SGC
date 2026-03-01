@@ -414,10 +414,12 @@ def faca_a_soma():
         
         if is_correct:
             # Add points to member's contest activity
+            # Use ASCII-safe name for activity to avoid encoding issues with some DB drivers
+            activity_name = 'Faca a Soma'
             activity = SpiritualActivity.query.filter_by(
                 member_id=member_id, 
                 activity_type='contest', 
-                activity_name='Faça a Soma'
+                activity_name=activity_name
             ).first()
             
             if not activity:
@@ -425,7 +427,7 @@ def faca_a_soma():
                 activity = SpiritualActivity(
                     member_id=member_id,
                     activity_type='contest',
-                    activity_name='Faça a Soma',
+                    activity_name=activity_name,
                     progress=0,
                     status='active',
                     start_date=date.today()
