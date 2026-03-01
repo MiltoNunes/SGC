@@ -443,7 +443,7 @@ def faca_a_soma():
                 member_id=member_id,
                 evaluation_date=date.today(),
                 memorization_score=10,
-                notes="Acertou o 'Faça a Soma'"
+                notes="Acertou o Faca a Soma"
             )
             db.session.add(perf)
             try:
