@@ -472,10 +472,10 @@ def faca_a_soma():
         },
         {
             'id': 2,
-            'left_img': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/The_Creation_of_Adam_San_Pietro_in_Vincoli.jpg/300px-The_Creation_of_Adam_San_Pietro_in_Vincoli.jpg',
+            'left_img': '/static/img/criacao.jpg',
             'left_text': 'Dias da criação',
             'left_val': 6,
-            'right_img': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Ten_Commandments_at_Museum_of_the_Great_Synagogue.jpg/300px-Ten_Commandments_at_Museum_of_the_Great_Synagogue.jpg',
+            'right_img': '/static/img/mandamentos.jpg',
             'right_text': 'Os Dez Mandamentos',
             'right_val': 10,
             'sum': 16
