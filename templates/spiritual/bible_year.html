@@ -1,137 +1,15 @@
 {% extends "base.html" %}
-
-{% block title %}Ano Biblico - Espiritual{% endblock %}
-
+{% block title %}Ano Bíblico{% endblock %}
 {% block content %}
 <div class="row mb-4">
-    <div class="col-md-8">
-        <h1 class="h2 mb-3">
-            <i class="fas fa-book text-primary me-2"></i>
-            Ano Biblico
-        </h1>
-        <p class="text-muted">Gestao do projeto de leitura da Biblia</p>
-    </div>
-    <div class="col-md-4 text-end">
-        <a href="{{ url_for('bible_year_plan') }}" class="btn btn-primary">
-            <i class="fas fa-calendar-alt me-2"></i>Ver Plano Completo
-        </a>
-    </div>
-</div>
-
-<!-- Current Reading Stats -->
-<div class="row mb-4">
-    <div class="col-md-6">
-        <div class="card bg-primary text-white h-100">
-            <div class="card-body">
-                <h5><i class="fas fa-bookmark me-2"></i>Leitura de Hoje</h5>
-                {% if current_reading %}
-                <h2 class="display-6">{{ current_reading.books_chapters }}</h2>
-                <p>{{ current_reading.reading_date.strftime('%d de %B de %Y') }}</p>
-                {% else %}
-                <p>Nenhuma leitura definida para hoje.</p>
-                <a href="{{ url_for('initialize_bible_plan') }}" class="btn btn-outline-light btn-sm">Inicializar Plano Exemplo</a>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5><i class="fas fa-check-circle text-success me-2"></i>Engajamento Hoje</h5>
-                <div class="d-flex align-items-center mt-3">
-                    <div class="flex-grow-1">
-                        <div class="progress" style="height: 25px;">
-                            {% set percent = (today_completions / total_pathfinders * 100) if total_pathfinders > 0 else 0 %}
-                            <div class="progress-bar bg-success" style="width: {{ percent }}%;">
-                                {{ percent|round|int }}%
-                            </div>
-                        </div>
-                    </div>
-                    <div class="ms-3">
-                        <span class="h4">{{ today_completions }}/{{ total_pathfinders }}</span>
-                    </div>
-                </div>
-                <p class="text-muted small mt-2">Desbravadores que completaram a leitura de hoje</p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Quick Register -->
-<div class="row mb-4">
     <div class="col-12">
-        <div class="card">
-            <div class="card-header bg-light">
-                <h5 class="card-title mb-0"><i class="fas fa-plus me-2"></i>Registrar Leitura</h5>
-            </div>
-            <div class="card-body">
-                <form action="{{ url_for('bible_mark_completed') }}" method="POST" class="row g-3 align-items-end">
-                    <div class="col-md-5">
-                        <label class="form-label">Desbravador</label>
-                        <select name="member_id" class="form-select" required>
-                            <option value="">Selecione...</option>
-                            {% for member in members_list_all if member.member_type == 'pathfinder' %}
-                            <option value="{{ member.id }}">{{ member.name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label">Leitura</label>
-                        <select name="reading_id" class="form-select" required>
-                            {% if current_reading %}
-                            <option value="{{ current_reading.id }}">Hoje: {{ current_reading.books_chapters }}</option>
-                            {% endif %}
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-success w-100">
-                            <i class="fas fa-check me-1"></i>Confirmar
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Ranking/Progress -->
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="card-title mb-0"><i class="fas fa-trophy text-warning me-2"></i>Ranking de Leitura</h5>
-            </div>
-            <div class="card-body">
-                {% if members_progress %}
-                <div class="table-responsive">
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>Desbravador</th>
-                                <th>Dias Completados</th>
-                                <th>Acoes</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for member, days in members_progress %}
-                            <tr>
-                                <td>{{ member.name }}</td>
-                                <td>
-                                    <span class="badge bg-primary">{{ days }} dias</span>
-                                </td>
-                                <td>
-                                    <a href="{{ url_for('member_detail', id=member.id) }}" class="btn btn-sm btn-outline-info">
-                                        <i class="fas fa-user me-1"></i>Perfil
-                                    </a>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% else %}
-                <p class="text-center py-4 text-muted">Nenhum progresso registrado ainda.</p>
-                {% endif %}
+        <h1 class="h2 mb-3"><i class="fas fa-book-open text-primary me-2"></i>Ano Bíblico</h1>
+        <div class="card shadow-sm">
+            <div class="card-body py-5 text-center">
+                <i class="fas fa-pray fa-4x text-muted mb-4"></i>
+                <h3>Acompanhamento do Ano Bíblico</h3>
+                <p class="text-muted">Mantenha sua vida espiritual ativa através da leitura diária da Bíblia.</p>
+                <div class="alert alert-info d-inline-block">Funcionalidade de rastreamento sendo restaurada...</div>
             </div>
         </div>
     </div>

@@ -1,87 +1,37 @@
 {% extends "base.html" %}
-
-{% block title %}Unidades - Secretaria{% endblock %}
-
+{% block title %}Gerenciamento de Unidades{% endblock %}
 {% block content %}
 <div class="row mb-4">
-    <div class="col-md-8">
-        <h1 class="h2 mb-3">
-            <i class="fas fa-flag text-primary me-2"></i>
-            Unidades do Clube
-        </h1>
-        <p class="text-muted">Gestao das unidades de desbravadores</p>
-    </div>
-    <div class="col-md-4 text-end">
-        <a href="{{ url_for('unit_new') }}" class="btn btn-primary">
-            <i class="fas fa-plus me-2"></i>Nova Unidade
-        </a>
-    </div>
-</div>
-
-<div class="row">
-    {% if units %}
-        {% for unit in units %}
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                <div class="card-header" style="background-color: {{ unit.color or '#0d6efd' }}; color: white;">
-                    <h5 class="card-title mb-0">
-                        <i class="fas fa-flag me-2"></i>{{ unit.name }}
-                    </h5>
-                </div>
-                <div class="card-body">
-                    {% if unit.motto %}
-                    <p class="card-text fst-italic">"{{ unit.motto }}"</p>
-                    {% endif %}
-                    
-                    <div class="mb-3">
-                        {% if unit.leader %}
-                        <small class="text-muted d-block">
-                            <i class="fas fa-user-tie me-1"></i>Lider: <strong>{{ unit.leader.name }}</strong>
-                        </small>
-                        {% endif %}
-                        {% if unit.counselor %}
-                        <small class="text-muted d-block">
-                            <i class="fas fa-user me-1"></i>Conselheiro: <strong>{{ unit.counselor.name }}</strong>
-                        </small>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="mb-3">
-                        <span class="badge bg-primary">
-                            <i class="fas fa-users me-1"></i>{{ unit.members|length }} membros
-                        </span>
-                    </div>
-                    
-                    {% if unit.description %}
-                    <p class="card-text small text-muted">{{ unit.description[:100] }}{% if unit.description|length > 100 %}...{% endif %}</p>
-                    {% endif %}
-                </div>
-                <div class="card-footer">
-                    <div class="btn-group w-100">
-                        <a href="{{ url_for('unit_corner', unit_id=unit.id) }}" class="btn btn-success" title="Cantinho da Unidade">
-                            <i class="fas fa-star me-1"></i>Cantinho
-                        </a>
-                        <a href="{{ url_for('unit_detail', id=unit.id) }}" class="btn btn-primary" title="Editar Unidade">
-                            <i class="fas fa-edit me-1"></i>Editar
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-    {% else %}
     <div class="col-12">
+        <h1 class="h2 mb-3"><i class="fas fa-shield-alt text-primary me-2"></i>Unidades do Clube</h1>
         <div class="card">
-            <div class="card-body text-center py-5">
-                <i class="fas fa-flag fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">Nenhuma unidade cadastrada</h5>
-                <p class="text-muted">Crie unidades para organizar os desbravadores do clube.</p>
-                <a href="{{ url_for('unit_new') }}" class="btn btn-primary">
-                    <i class="fas fa-plus me-2"></i>Criar Primeira Unidade
-                </a>
+            <div class="card-body">
+                {% if units %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Conselheiro</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in units %}
+                            <tr>
+                                <td>{{ u.name }}</td>
+                                <td>{{ u.counselor_name or '-' }}</td>
+                                <td><button class="btn btn-sm btn-outline-primary">Editar</button></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center py-4">Nenhuma unidade cadastrada.</p>
+                {% endif %}
             </div>
         </div>
     </div>
-    {% endif %}
 </div>
 {% endblock %}

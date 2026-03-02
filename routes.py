@@ -19,143 +19,82 @@ def inject_now():
 
 @app.route('/')
 def dashboard():
-    """Main dashboard"""
     total_members = Member.query.filter_by(member_type='pathfinder', active=True).count()
     total_leaders = Member.query.filter_by(member_type='leader', active=True).count()
     total_classes_in_progress = ClassProgress.query.filter_by(status='started').count()
     total_specialties_in_progress = SpecialtyProgress.query.filter_by(status='started').count()
-    upcoming_ceremonies = Ceremony.query.filter(
-        Ceremony.date >= date.today(),
-        Ceremony.status == 'planned'
-    ).order_by(Ceremony.date).limit(5).all()
-    
-    return render_template('dashboard.html', 
-                         total_members=total_members,
-                         total_leaders=total_leaders,
-                         total_classes_in_progress=total_classes_in_progress,
-                         total_specialties_in_progress=total_specialties_in_progress,
-                         upcoming_ceremonies=upcoming_ceremonies)
+    upcoming_ceremonies = Ceremony.query.filter(Ceremony.date >= date.today(), Ceremony.status == 'planned').order_by(Ceremony.date).limit(5).all()
+    return render_template('dashboard.html', total_members=total_members, total_leaders=total_leaders, total_classes_in_progress=total_classes_in_progress, total_specialties_in_progress=total_specialties_in_progress, upcoming_ceremonies=upcoming_ceremonies)
 
-# Unit Performance Routes
 @app.route('/units/cantinho')
 def units_performance_hub():
-    """Cantinho de Unidade - Performance Dashboard"""
     units = Unit.query.filter_by(active=True).all()
     selected_unit_id = request.args.get('unit_id', type=int)
-    
     query = UnitMemberPerformance.query
-    if selected_unit_id:
-        query = query.filter_by(unit_id=selected_unit_id)
-    
+    if selected_unit_id: query = query.filter_by(unit_id=selected_unit_id)
     performances = query.order_by(UnitMemberPerformance.evaluation_date.desc()).all()
-    
-    return render_template('units/performance_hub.html', 
-                         units=units, 
-                         performances=performances,
-                         selected_unit_id=selected_unit_id)
+    return render_template('units/performance_hub.html', units=units, performances=performances, selected_unit_id=selected_unit_id)
 
 @app.route('/units/performance/save', methods=['POST'])
 def units_performance_save():
-    """Save a new performance record"""
     try:
-        perf = UnitMemberPerformance(
-            unit_id=request.form['unit_id'],
-            member_id=request.form['member_id'],
-            evaluation_date=datetime.strptime(request.form['evaluation_date'], '%Y-%m-%d').date(),
-            attendance_score=int(request.form.get('attendance_score', 0)),
-            participation_score=int(request.form.get('participation_score', 0)),
-            uniform_score=int(request.form.get('uniform_score', 0)),
-            behavior_score=int(request.form.get('behavior_score', 0)),
-            memorization_score=int(request.form.get('memorization_score', 0)),
-            activities_completed=int(request.form.get('activities_completed', 0)),
-            notes=request.form.get('notes', '')
-        )
+        perf = UnitMemberPerformance(unit_id=request.form['unit_id'], member_id=request.form['member_id'], evaluation_date=datetime.strptime(request.form['evaluation_date'], '%Y-%m-%d').date(), attendance_score=int(request.form.get('attendance_score', 0)), participation_score=int(request.form.get('participation_score', 0)), uniform_score=int(request.form.get('uniform_score', 0)), behavior_score=int(request.form.get('behavior_score', 0)), memorization_score=int(request.form.get('memorization_score', 0)), activities_completed=int(request.form.get('activities_completed', 0)), notes=request.form.get('notes', ''))
         db.session.add(perf)
         db.session.commit()
-        flash('Desempenho registrado com sucesso!', 'success')
+        flash('Desempenho registrado!', 'success')
     except Exception as e:
         db.session.rollback()
-        flash(f'Erro ao registrar: {str(e)}', 'error')
-    
+        flash(f'Erro: {str(e)}', 'error')
     return redirect(url_for('units_performance_hub', unit_id=request.form.get('unit_id')))
 
 @app.route('/api/units/<int:unit_id>/members')
 def api_unit_members(unit_id):
-    """API endpoint to get members of a unit"""
     unit_members = UnitMember.query.filter_by(unit_id=unit_id, active=True).all()
     return [{'id': um.member.id, 'name': um.member.name} for um in unit_members]
 
-# Member Routes
 @app.route('/members')
 def members_list():
-    """List all members"""
     member_type = request.args.get('type', 'all')
     search = request.args.get('search', '')
     query = Member.query
-    if member_type != 'all':
-        query = query.filter_by(member_type=member_type)
-    if search:
-        query = query.filter(Member.name.contains(search))
+    if member_type != 'all': query = query.filter_by(member_type=member_type)
+    if search: query = query.filter(Member.name.contains(search))
     members = query.filter_by(active=True).order_by(Member.name).all()
     return render_template('members/list.html', members=members, current_type=member_type, search=search)
 
 @app.route('/members/new')
-def member_new():
-    """New member form"""
-    return render_template('members/form.html', member=None)
+def member_new(): return render_template('members/form.html', member=None)
 
 @app.route('/members/<int:id>')
 def member_detail(id):
-    """Member detail/edit form"""
     member = Member.query.get_or_404(id)
     return render_template('members/form.html', member=member)
 
 @app.route('/members/save', methods=['POST'])
 def member_save():
-    """Save member (create or update)"""
     member_id = request.form.get('id')
-    if member_id:
-        member = Member.query.get_or_404(member_id)
-    else:
-        member = Member()
-        db.session.add(member)
-    member.name = request.form['name']
+    member = Member.query.get(member_id) if member_id else Member()
+    if not member_id: db.session.add(member)
+    member.name, member.gender, member.address, member.phone, member.email, member.parent_name, member.parent_phone, member.member_type = request.form['name'], request.form['gender'], request.form['address'], request.form['phone'], request.form['email'], request.form['parent_name'], request.form['parent_phone'], request.form['member_type']
     member.birth_date = datetime.strptime(request.form['birth_date'], '%Y-%m-%d').date()
-    member.gender = request.form['gender']
-    member.address = request.form['address']
-    member.phone = request.form['phone']
-    member.email = request.form['email']
-    member.parent_name = request.form['parent_name']
-    member.parent_phone = request.form['parent_phone']
-    member.member_type = request.form['member_type']
-    if not member_id:
-        member.registration_date = date.today()
-    try:
-        db.session.commit()
-        flash(f'Membro {member.name} salvo com sucesso!', 'success')
-        return redirect(url_for('members_list'))
-    except Exception as e:
-        db.session.rollback()
-        flash(f'Erro ao salvar membro: {str(e)}', 'error')
-        return redirect(url_for('member_new' if not member_id else 'member_detail', id=member_id))
+    if not member_id: member.registration_date = date.today()
+    db.session.commit()
+    flash('Membro salvo!', 'success')
+    return redirect(url_for('members_list'))
 
-# Class Routes
 @app.route('/classes')
 def classes_list():
-    """List progressive classes"""
     classes = ProgressiveClass.query.filter_by(active=True).order_by(ProgressiveClass.order).all()
     return render_template('classes/list.html', classes=classes)
 
 @app.route('/classes/<int:class_id>/members')
 def class_members(class_id):
-    """List members in a specific class"""
     progressive_class = ProgressiveClass.query.get_or_404(class_id)
-    progress_records = ClassProgress.query.filter_by(class_id=class_id).join(Member, ClassProgress.member_id == Member.id).filter(Member.active == True).all()
+    progress_records = ClassProgress.query.filter_by(class_id=class_id).join(Member).filter(Member.active == True).all()
     members = Member.query.filter_by(active=True).order_by(Member.name).all()
     instructors = Member.query.filter(Member.member_type.in_(['leader', 'instructor']), Member.active==True).order_by(Member.name).all()
     return render_template('classes/form.html', progressive_class=progressive_class, progress_records=progress_records, members=members, instructors=instructors)
 
-# Specialty Routes
 @app.route('/specialties')
 def specialties_list():
     categories = SpecialtyCategory.query.filter_by(active=True).all()
@@ -164,7 +103,7 @@ def specialties_list():
 @app.route('/specialties/<int:specialty_id>/members')
 def specialty_members(specialty_id):
     specialty = Specialty.query.get_or_404(specialty_id)
-    progress_records = SpecialtyProgress.query.filter_by(specialty_id=specialty_id).join(Member, SpecialtyProgress.member_id == Member.id).filter(Member.active == True).all()
+    progress_records = SpecialtyProgress.query.filter_by(specialty_id=specialty_id).join(Member).filter(Member.active == True).all()
     members = Member.query.filter_by(active=True).order_by(Member.name).all()
     instructors = Member.query.filter(Member.member_type.in_(['leader', 'instructor']), Member.active==True).order_by(Member.name).all()
     return render_template('specialties/form.html', specialty=specialty, progress_records=progress_records, members=members, instructors=instructors)
@@ -185,10 +124,8 @@ def specialty_progress_save():
     db.session.commit()
     return redirect(url_for('specialty_members', specialty_id=specialty_id))
 
-# Spiritual Activities Routes
 @app.route('/spiritual/bible-year')
-def bible_year():
-    return render_template('spiritual/activities.html')
+def bible_year(): return render_template('spiritual/bible_year.html')
 
 @app.route('/spiritual/contests')
 def contests():
@@ -198,94 +135,63 @@ def contests():
 
 @app.route('/spiritual/contest/add', methods=['POST'])
 def contest_add():
-    try:
-        member_id = request.form['member_id']
-        activity_name = request.form['activity_name']
-        activity = SpiritualActivity(
-            member_id=member_id,
-            activity_type='contest',
-            activity_name=activity_name,
-            start_date=date.today(),
-            status='active',
-            progress=0
-        )
-        db.session.add(activity)
-        db.session.commit()
-        flash('Participante adicionado com sucesso!', 'success')
-    except Exception as e:
-        db.session.rollback()
-        flash(f'Erro ao adicionar: {str(e)}', 'error')
+    db.session.add(SpiritualActivity(member_id=request.form['member_id'], activity_type='contest', activity_name=request.form['activity_name'], start_date=date.today(), status='active', progress=0))
+    db.session.commit()
     return redirect(url_for('contests'))
 
 @app.route('/spiritual/contest/add-points/<int:id>', methods=['POST'])
 def contest_add_points(id):
-    try:
-        activity = SpiritualActivity.query.get_or_404(id)
-        points = int(request.form.get('points', 0))
-        activity.progress = (activity.progress or 0) + points
-        db.session.commit()
-        flash(f'{points} pontos adicionados!', 'success')
-    except Exception as e:
-        db.session.rollback()
-        flash(f'Erro ao adicionar pontos: {str(e)}', 'error')
+    activity = SpiritualActivity.query.get_or_404(id)
+    activity.progress = (activity.progress or 0) + int(request.form.get('points', 0))
+    db.session.commit()
     return redirect(url_for('contests'))
 
 @app.route('/spiritual/faca-a-soma')
 def faca_a_soma():
     members = Member.query.filter_by(active=True).order_by(Member.name).all()
     units = Unit.query.filter_by(active=True).all()
-    q = {
-        'left_img': '/static/img/batismo.jpg', 
-        'left_text': 'Número de Adventistas no mundo (Milhões)', 
-        'right_img': '/static/img/apocalipse.jpg', 
-        'right_text': 'Número de Capítulos de Apocalipse', 
-        'sum': 44
-    }
+    q = {'left_img': '/static/img/batismo.jpg', 'left_text': 'Idade de Jesus ao ser batizado', 'right_img': '/static/img/apocalipse.jpg', 'right_text': 'Número de Capítulos de Apocalipse', 'sum': 52}
     return render_template('spiritual/faca_a_soma.html', members=members, units=units, question=q)
 
 @app.route('/spiritual/faca-a-soma/verify', methods=['POST'])
 def faca_a_soma_verify():
-    try:
-        member_id = request.form.get('member_id')
-        unit_id = request.form.get('unit_id')
-        answer = request.form.get('answer')
-        correct_answer = request.form.get('correct_answer')
-        if int(answer) == int(correct_answer):
-            perf = UnitMemberPerformance(unit_id=unit_id, member_id=member_id, evaluation_date=date.today(), memorization_score=10, notes="Acertou o Faca a Soma")
-            db.session.add(perf)
-            db.session.commit()
-            flash('Parabéns! Resposta correta.', 'success')
-        else:
-            flash('Resposta incorreta.', 'error')
-    except Exception:
-        db.session.rollback()
+    if int(request.form.get('answer')) == int(request.form.get('correct_answer')):
+        perf = UnitMemberPerformance(unit_id=request.form.get('unit_id'), member_id=request.form.get('member_id'), evaluation_date=date.today(), memorization_score=10, notes="Acertou o Faca a Soma")
+        db.session.add(perf)
+        db.session.commit()
+        flash('Correto!', 'success')
+    else: flash('Incorreto.', 'error')
     return redirect(url_for('faca_a_soma'))
 
-# Ceremony Routes
 @app.route('/ceremonies')
 def ceremonies_list():
     ceremonies = Ceremony.query.order_by(Ceremony.date.desc()).all()
-    return render_template('ceremonies/list.html', ceremonies=ceremonies)
+    return render_template('ceremonies/investiture.html', ceremonies=ceremonies)
 
-# Secretaria Routes
 @app.route('/secretaria')
-def secretaria_dashboard():
-    return render_template('secretaria/dashboard.html')
+def secretaria_dashboard(): return render_template('secretaria/dashboard.html')
 
 @app.route('/secretaria/club-info')
 def club_info():
     info = ClubInfo.query.first()
     return render_template('secretaria/club_info.html', info=info)
 
+@app.route('/secretaria/club-info/save', methods=['POST'])
+def club_info_save():
+    info = ClubInfo.query.first() or ClubInfo()
+    if not info.id: db.session.add(info)
+    info.name = request.form['name']
+    db.session.commit()
+    flash('Informações salvas!', 'success')
+    return redirect(url_for('club_info'))
+
 @app.route('/secretaria/units')
 def units_list():
     units = Unit.query.all()
-    return render_template('secretaria/units.html', units=units)
+    return render_template('secretaria/units_list.html', units=units)
 
-# Finance Routes
 @app.route('/finance')
-def finance_dashboard():
-    return render_template('finance/dashboard.html')
+def finance_dashboard(): return render_template('finance/dashboard.html')
 
 @app.route('/finance/transactions')
 def transactions_list():
@@ -298,27 +204,20 @@ def financial_categories():
     return render_template('finance/categories.html', categories=categories)
 
 @app.route('/finance/balancete')
-def finance_balancete():
-    return render_template('finance/balancete.html')
+def finance_balancete(): return render_template('finance/balancete.html')
 
 @app.route('/finance/estado-contas')
-def finance_estado_contas():
-    return render_template('finance/estado_contas.html')
+def finance_estado_contas(): return render_template('finance/estado_contas.html')
 
 @app.route('/finance/transaction/new')
-def transaction_new():
-    return render_template('finance/form.html')
+def transaction_new(): return render_template('finance/form.html')
 
 @app.route('/finance/reports')
-def financial_reports():
-    return render_template('finance/reports.html')
+def financial_reports(): return render_template('finance/reports.html')
 
-# Report Routes
 @app.route('/reports/members')
-def reports_members():
-    return render_template('reports/members.html')
+def reports_members(): return render_template('reports/members.html')
 
-# System Config Routes
 @app.route('/config')
 def system_config():
     configs = SystemConfig.query.all()
@@ -330,8 +229,7 @@ def users_list():
     return render_template('config/users.html', users=users)
 
 @app.route('/config/permissions')
-def permissions_overview():
-    return render_template('config/permissions.html')
+def permissions_overview(): return render_template('config/permissions.html')
 
 @app.route('/config/init-finance')
 def initialize_financial_data():
