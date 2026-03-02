@@ -196,6 +196,40 @@ def contests():
     members = Member.query.filter_by(active=True).order_by(Member.name).all()
     return render_template('spiritual/contests.html', activities=activities, members=members)
 
+@app.route('/spiritual/contest/add', methods=['POST'])
+def contest_add():
+    try:
+        member_id = request.form['member_id']
+        activity_name = request.form['activity_name']
+        activity = SpiritualActivity(
+            member_id=member_id,
+            activity_type='contest',
+            activity_name=activity_name,
+            start_date=date.today(),
+            status='active',
+            progress=0
+        )
+        db.session.add(activity)
+        db.session.commit()
+        flash('Participante adicionado com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao adicionar: {str(e)}', 'error')
+    return redirect(url_for('contests'))
+
+@app.route('/spiritual/contest/add-points/<int:id>', methods=['POST'])
+def contest_add_points(id):
+    try:
+        activity = SpiritualActivity.query.get_or_404(id)
+        points = int(request.form.get('points', 0))
+        activity.progress = (activity.progress or 0) + points
+        db.session.commit()
+        flash(f'{points} pontos adicionados!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao adicionar pontos: {str(e)}', 'error')
+    return redirect(url_for('contests'))
+
 @app.route('/spiritual/faca-a-soma')
 def faca_a_soma():
     members = Member.query.filter_by(active=True).order_by(Member.name).all()
