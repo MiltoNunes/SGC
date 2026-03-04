@@ -38,7 +38,18 @@ def units_performance_hub():
 @app.route('/units/performance/save', methods=['POST'])
 def units_performance_save():
     try:
-        perf = UnitMemberPerformance(unit_id=request.form['unit_id'], member_id=request.form['member_id'], evaluation_date=datetime.strptime(request.form['evaluation_date'], '%Y-%m-%d').date(), attendance_score=int(request.form.get('attendance_score', 0)), participation_score=int(request.form.get('participation_score', 0)), uniform_score=int(request.form.get('uniform_score', 0)), behavior_score=int(request.form.get('behavior_score', 0)), memorization_score=int(request.form.get('memorization_score', 0)), activities_completed=int(request.form.get('activities_completed', 0)), notes=request.form.get('notes', ''))
+        perf = UnitMemberPerformance(
+            unit_id=request.form['unit_id'], 
+            member_id=request.form['member_id'], 
+            evaluation_date=datetime.strptime(request.form['evaluation_date'], '%Y-%m-%d').date(), 
+            attendance_score=int(request.form.get('attendance_score', 0)), 
+            participation_score=int(request.form.get('participation_score', 0)), 
+            uniform_score=int(request.form.get('uniform_score', 0)), 
+            behavior_score=int(request.form.get('behavior_score', 0)), 
+            memorization_score=int(request.form.get('memorization_score', 0)), 
+            activities_completed=int(request.form.get('activities_completed', 0)), 
+            notes=request.form.get('notes', '')
+        )
         db.session.add(perf)
         db.session.commit()
         flash('Desempenho registrado!', 'success')
@@ -117,10 +128,8 @@ def specialty_progress_save():
     if not progress:
         progress = SpecialtyProgress(member_id=member_id, specialty_id=specialty_id, status=status, start_date=date.today())
         db.session.add(progress)
-    else:
-        progress.status = status
-    if status == 'completed' and not progress.completion_date:
-        progress.completion_date = date.today()
+    else: progress.status = status
+    if status == 'completed' and not progress.completion_date: progress.completion_date = date.today()
     db.session.commit()
     return redirect(url_for('specialty_members', specialty_id=specialty_id))
 
@@ -137,6 +146,7 @@ def contests():
 def contest_add():
     db.session.add(SpiritualActivity(member_id=request.form['member_id'], activity_type='contest', activity_name=request.form['activity_name'], start_date=date.today(), status='active', progress=0))
     db.session.commit()
+    flash('Participante adicionado!', 'success')
     return redirect(url_for('contests'))
 
 @app.route('/spiritual/contest/add-points/<int:id>', methods=['POST'])
@@ -144,6 +154,7 @@ def contest_add_points(id):
     activity = SpiritualActivity.query.get_or_404(id)
     activity.progress = (activity.progress or 0) + int(request.form.get('points', 0))
     db.session.commit()
+    flash('Pontos adicionados!', 'success')
     return redirect(url_for('contests'))
 
 @app.route('/spiritual/faca-a-soma')
@@ -153,14 +164,28 @@ def faca_a_soma():
     q = {'left_img': '/static/img/batismo.jpg', 'left_text': 'Idade de Jesus ao ser batizado', 'right_img': '/static/img/apocalipse.jpg', 'right_text': 'Número de Capítulos de Apocalipse', 'sum': 52}
     return render_template('spiritual/faca_a_soma.html', members=members, units=units, question=q)
 
-@app.route('/spiritual/faca-a-soma/verify', methods=['POST'])
+@app.route('/spiritual/faca-a-soma/verify', methods=['GET', 'POST'])
 def faca_a_soma_verify():
-    if int(request.form.get('answer')) == int(request.form.get('correct_answer')):
-        perf = UnitMemberPerformance(unit_id=request.form.get('unit_id'), member_id=request.form.get('member_id'), evaluation_date=date.today(), memorization_score=10, notes="Acertou o Faca a Soma")
-        db.session.add(perf)
-        db.session.commit()
-        flash('Correto!', 'success')
-    else: flash('Incorreto.', 'error')
+    if request.method == 'GET': return redirect(url_for('faca_a_soma'))
+    try:
+        answer = int(request.form.get('answer'))
+        correct_answer = int(request.form.get('correct_answer'))
+        if answer == correct_answer:
+            perf = UnitMemberPerformance(
+                unit_id=request.form.get('unit_id'), 
+                member_id=request.form.get('member_id'), 
+                evaluation_date=date.today(), 
+                memorization_score=10, 
+                notes="Acertou o Faca a Soma"
+            )
+            db.session.add(perf)
+            db.session.commit()
+            flash('Correto! Parabéns!', 'success')
+        else:
+            flash('Incorreto. Tente novamente!', 'error')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro na verificação: {str(e)}', 'error')
     return redirect(url_for('faca_a_soma'))
 
 @app.route('/ceremonies')

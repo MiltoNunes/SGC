@@ -1,18 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Informações do Clube{% endblock %}
 {% block content %}
-<div class="row mb-4">
-    <div class="col-12">
-        <h1 class="h2 mb-3"><i class="fas fa-info-circle text-primary me-2"></i>Informações do Clube</h1>
-        <div class="card">
-            <div class="card-body">
-                <form method="POST" action="{{ url_for('club_info_save') }}">
-                    <div class="mb-3">
-                        <label class="form-label">Nome do Clube</label>
-                        <input type="text" class="form-control" name="name" value="{{ info.name if info else '' }}" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Salvar Informações</button>
-                </form>
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h2 mb-3"><i class="fas fa-info-circle text-primary me-2"></i>Informações do Clube</h1>
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('club_info_save') }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nome do Clube</label>
+                            <input type="text" class="form-control" name="name" value="{{ info.name if info else '' }}" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Salvar Alterações</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

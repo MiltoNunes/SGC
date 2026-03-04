@@ -1,84 +1,67 @@
 {% extends "base.html" %}
-
-{% block title %}Faça a Soma - Concurso Espiritual{% endblock %}
-
 {% block content %}
 <div class="container py-4">
-    <div class="row mb-4">
-        <div class="col-md-8">
-            <h1 class="h2 mb-3">
-                <i class="fas fa-calculator text-primary me-2"></i>
-                Concurso: Faça a Soma
-            </h1>
-            <p class="text-muted">Resolva o desafio bíblico e ganhe pontos para sua unidade!</p>
-        </div>
-        <div class="col-md-4 text-end">
-            <a href="{{ url_for('contests') }}" class="btn btn-secondary">
-                <i class="fas fa-arrow-left me-2"></i>Voltar
-            </a>
-        </div>
-    </div>
-
-    <div class="card shadow border-0">
-        <div class="card-body p-5">
-            <form method="POST">
-                <div class="row mb-5">
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label fw-bold">Selecione a Unidade</label>
-                        <select class="form-select form-select-lg" name="unit_id" required>
-                            <option value="">Escolha a Unidade...</option>
-                            {% for unit in units %}
-                            <option value="{{ unit.id }}">{{ unit.name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label fw-bold">Selecione o Desbravador</label>
-                        <select class="form-select form-select-lg" name="member_id" required>
-                            <option value="">Quem está respondendo?</option>
-                            {% for m in members %}
-                            <option value="{{ m.id }}">{{ m.name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow border-0 overflow-hidden">
+                <div class="card-header bg-primary text-white p-4 text-center">
+                    <h2 class="mb-0"><i class="fas fa-calculator me-2"></i>Faça a Soma</h2>
                 </div>
+                <div class="card-body p-5">
+                    <form action="{{ url_for('faca_a_soma_verify') }}" method="POST">
+                        <div class="row align-items-center text-center mb-5">
+                            <div class="col-md-5">
+                                <div class="p-3 bg-light rounded-3 shadow-sm border">
+                                    <img src="{{ question.left_img }}" class="img-fluid rounded-3 mb-3" style="max-height: 250px;">
+                                    <p class="h4 fw-bold text-primary">{{ question.left_text }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <h1 class="display-1 text-muted fw-bold">+</h1>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="p-3 bg-light rounded-3 shadow-sm border">
+                                    <img src="{{ question.right_img }}" class="img-fluid rounded-3 mb-3" style="max-height: 250px;">
+                                    <p class="h4 fw-bold text-primary">{{ question.right_text }}</p>
+                                </div>
+                            </div>
+                        </div>
 
-                <div class="row align-items-center text-center justify-content-center mb-5">
-                    <div class="col-md-4">
-                        <div class="p-3 border rounded bg-light">
-                            <img src="{{ question.left_img }}" class="img-fluid rounded mb-3 shadow-sm" style="max-height: 250px;" alt="Referência 1">
-                            <h5 class="mb-0">{{ question.left_text }}</h5>
+                        <div class="row justify-content-center">
+                            <div class="col-md-7">
+                                <div class="card bg-white border shadow-sm rounded-4">
+                                    <div class="card-body p-4">
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold">Selecione sua Unidade</label>
+                                            <select name="unit_id" class="form-select form-select-lg border-2 shadow-sm" required>
+                                                {% for unit in units %}
+                                                <option value="{{ unit.id }}">{{ unit.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold">Seu Nome</label>
+                                            <select name="member_id" class="form-select form-select-lg border-2 shadow-sm" required>
+                                                {% for m in members %}
+                                                <option value="{{ m.id }}">{{ m.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="mb-4 text-center">
+                                            <label class="form-label h3 fw-bold text-primary">Qual o Resultado?</label>
+                                            <input type="number" name="answer" class="form-control form-control-lg text-center border-primary border-2 fw-bold" style="font-size: 2.5rem;" placeholder="?" required>
+                                            <input type="hidden" name="correct_answer" value="{{ question.sum }}">
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold rounded-pill shadow">
+                                            <i class="fas fa-check-circle me-2"></i>Verificar Minha Resposta
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="col-md-1">
-                        <h1 class="display-1 fw-bold text-primary">+</h1>
-                    </div>
-                    
-                    <div class="col-md-4">
-                        <div class="p-3 border rounded bg-light">
-                            <img src="{{ question.right_img }}" class="img-fluid rounded mb-3 shadow-sm" style="max-height: 250px;" alt="Referência 2">
-                            <h5 class="mb-0">{{ question.right_text }}</h5>
-                        </div>
-                    </div>
+                    </form>
                 </div>
-
-                <div class="row justify-content-center">
-                    <div class="col-md-6 text-center">
-                        <input type="hidden" name="correct_answer" value="{{ question.sum }}">
-                        <div class="input-group input-group-lg mb-4">
-                            <span class="input-group-text bg-primary text-white border-primary">Resultado =</span>
-                            <input type="number" class="form-control border-primary text-center" name="answer" placeholder="Qual a soma?" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary btn-lg px-5">
-                            <i class="fas fa-check-circle me-2"></i>Enviar Resposta
-                        </button>
-                        <a href="{{ url_for('faca_a_soma') }}" class="btn btn-outline-secondary btn-lg px-4 ms-2">
-                            <i class="fas fa-step-forward me-2"></i>Próxima Pergunta
-                        </a>
-                    </div>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
 </div>

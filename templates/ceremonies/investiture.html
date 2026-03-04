@@ -1,37 +1,41 @@
 {% extends "base.html" %}
-{% block title %}Cerimônias de Investidura{% endblock %}
+{% block title %}Cerimônias - Clube de Desbravadores{% endblock %}
 {% block content %}
-<div class="row mb-4">
-    <div class="col-12">
-        <h1 class="h2 mb-3"><i class="fas fa-certificate text-primary me-2"></i>Cerimônias de Investidura</h1>
-        <div class="card">
-            <div class="card-body">
-                {% if ceremonies %}
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Nome</th>
-                                <th>Data</th>
-                                <th>Status</th>
-                                <th>Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for c in ceremonies %}
-                            <tr>
-                                <td>{{ c.name }}</td>
-                                <td>{{ c.date.strftime('%d/%m/%Y') }}</td>
-                                <td><span class="badge bg-primary">{{ c.status }}</span></td>
-                                <td><button class="btn btn-sm btn-outline-primary">Ver Detalhes</button></td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% else %}
-                <p class="text-center py-4">Nenhuma cerimônia agendada.</p>
-                {% endif %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h2 mb-3"><i class="fas fa-certificate text-primary me-2"></i>Cerimônias de Investidura</h1>
+            <p class="text-muted">Gestão completa de investiduras e eventos oficiais.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-primary shadow-sm"><i class="fas fa-plus me-2"></i>Agendar Cerimônia</button>
+        </div>
+    </div>
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Cerimônia</th>
+                            <th>Data</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ceremony in ceremonies %}
+                        <tr>
+                            <td class="ps-4 fw-bold text-primary">{{ ceremony.name }}</td>
+                            <td>{{ ceremony.date.strftime('%d/%m/%Y') }}</td>
+                            <td><span class="badge bg-success-subtle text-success border border-success px-3">Ativa</span></td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-3">Detalhes</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
