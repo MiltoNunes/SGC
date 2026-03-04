@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Ano Bíblico - Clube de Desbravadores{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h1 class="h2 mb-1"><i class="fas fa-book-open text-primary me-2"></i>Ano Bíblico</h1>
+            <p class="text-muted mb-0">Seu guia diário para crescimento espiritual e comunhão.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <a href="{{ url_for('bible_year_manage') }}" class="btn btn-primary shadow-sm rounded-pill px-4 py-2 fw-bold">
+                <i class="fas fa-tasks me-2"></i>Gerenciar Leitura
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 bg-primary text-white rounded-4 overflow-hidden">
+                <div class="card-body p-4 position-relative">
+                    <div class="position-absolute end-0 bottom-0 opacity-25 p-3">
+                        <i class="fas fa-bible fa-6x"></i>
+                    </div>
+                    <h6 class="text-uppercase fw-bold small opacity-75 mb-3">Leitura de Hoje</h6>
+                    <h2 class="display-6 fw-bold mb-3">1 Samuel 13-16</h2>
+                    <p class="mb-4 small">Conheça a história de Saul e o início do reinado de Davi.</p>
+                    <button class="btn btn-light btn-sm rounded-pill px-4 fw-bold shadow-sm">Ler Capítulo</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 bg-success text-white rounded-4 overflow-hidden">
+                <div class="card-body p-4 position-relative">
+                    <div class="position-absolute end-0 bottom-0 opacity-25 p-3">
+                        <i class="fas fa-calendar-check fa-6x"></i>
+                    </div>
+                    <h6 class="text-uppercase fw-bold small opacity-75 mb-3">Sua Constância</h6>
+                    <h2 class="display-6 fw-bold mb-3">15 Dias</h2>
+                    <p class="mb-4 small">Você está em uma sequência incrível! Não pare agora.</p>
+                    <button class="btn btn-light btn-sm rounded-pill px-4 fw-bold shadow-sm">Ver Histórico</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 bg-warning text-dark rounded-4 overflow-hidden">
+                <div class="card-body p-4 position-relative">
+                    <div class="position-absolute end-0 bottom-0 opacity-25 p-3">
+                        <i class="fas fa-trophy fa-6x"></i>
+                    </div>
+                    <h6 class="text-uppercase fw-bold small opacity-75 mb-3">Rumo à Medalha</h6>
+                    <h2 class="display-6 fw-bold mb-3">85%</h2>
+                    <p class="mb-4 small">Falta muito pouco para você conquistar sua medalha de ouro.</p>
+                    <button class="btn btn-dark btn-sm rounded-pill px-4 fw-bold shadow-sm">Ver Ranking</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reading Calendar -->
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-header bg-white border-bottom py-4 px-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="mb-0 h5 fw-bold"><i class="fas fa-calendar-alt text-primary me-2"></i>Plano de Leitura Anual</h3>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4 py-3 border-0">Mês</th>
+                            <th class="py-3 border-0">Status</th>
+                            <th class="py-3 border-0">Progresso Visual</th>
+                            <th class="py-3 border-0 text-center">Dias Concluídos</th>
+                            <th class="py-3 border-0 text-end pe-4">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for month in ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'] %}
+                        <tr>
+                            <td class="ps-4 fw-bold">{{ month }}</td>
+                            <td>
+                                {% if loop.index < 3 %}
+                                <span class="badge bg-success-subtle text-success border border-success px-3 rounded-pill">Concluído</span>
+                                {% elif loop.index == 3 %}
+                                <span class="badge bg-warning-subtle text-warning border border-warning px-3 rounded-pill">Em Curso</span>
+                                {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary px-3 rounded-pill">Pendente</span>
+                                {% endif %}
+                            </td>
+                            <td style="min-width: 250px;">
+                                <div class="progress" style="height: 12px; border-radius: 6px; background-color: #e9ecef;">
+                                    {% if loop.index < 3 %}
+                                    <div class="progress-bar bg-success" style="width: 100%"></div>
+                                    {% elif loop.index == 3 %}
+                                    <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated" style="width: 45%"></div>
+                                    {% else %}
+                                    <div class="progress-bar bg-secondary opacity-25" style="width: 0%"></div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="text-center fw-bold">
+                                {% if loop.index < 3 %} 100% {% elif loop.index == 3 %} 45% {% else %} 0% {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm">Detalhes</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -135,6 +135,10 @@ def specialty_progress_save():
 
 @app.route('/spiritual/bible-year')
 def bible_year():
+    return render_template('spiritual/bible_year_dashboard.html')
+
+@app.route('/spiritual/bible-year/manage')
+def bible_year_manage():
     members = Member.query.filter_by(active=True).order_by(Member.name).all()
     # Query real ranking data from SpiritualActivity
     ranking_data = db.session.query(
@@ -153,9 +157,13 @@ def bible_year_save():
     try:
         member_id = request.form.get('member_id')
         reading = request.form.get('reading')
+        if not member_id:
+            flash('Selecione um desbravador.', 'error')
+            return redirect(url_for('bible_year_manage'))
+            
         # Create a record in SpiritualActivity to track progress
         new_activity = SpiritualActivity(
-            member_id=member_id,
+            member_id=int(member_id),
             activity_type='bible_year',
             activity_name='Ano Bíblico',
             start_date=date.today(),
@@ -164,11 +172,12 @@ def bible_year_save():
         )
         db.session.add(new_activity)
         db.session.commit()
-        flash(f'Leitura registrada com sucesso!', 'success')
+        flash('Leitura registrada com sucesso!', 'success')
     except Exception as e:
         db.session.rollback()
-        flash(f'Erro ao registrar leitura: {str(e)}', 'error')
-    return redirect(url_for('bible_year'))
+        app.logger.error(f"Error in bible_year_save: {str(e)}")
+        flash('Erro ao registrar leitura.', 'error')
+    return redirect(url_for('bible_year_manage'))
 
 @app.route('/spiritual/contests')
 def contests():
@@ -178,9 +187,28 @@ def contests():
 
 @app.route('/spiritual/contest/add', methods=['POST'])
 def contest_add():
-    db.session.add(SpiritualActivity(member_id=request.form['member_id'], activity_type='contest', activity_name=request.form['activity_name'], start_date=date.today(), status='active', progress=0))
-    db.session.commit()
-    flash('Participante adicionado!', 'success')
+    try:
+        member_id = request.form.get('member_id')
+        activity_name = request.form.get('activity_name')
+        if not member_id:
+            flash('Selecione um desbravador.', 'error')
+            return redirect(url_for('contests'))
+            
+        new_activity = SpiritualActivity(
+            member_id=int(member_id),
+            activity_type='contest',
+            activity_name=activity_name,
+            start_date=date.today(),
+            status='active',
+            progress=0
+        )
+        db.session.add(new_activity)
+        db.session.commit()
+        flash('Participante adicionado!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        app.logger.error(f"Error in contest_add: {str(e)}")
+        flash('Erro ao adicionar participante.', 'error')
     return redirect(url_for('contests'))
 
 @app.route('/spiritual/contest/add-points/<int:id>', methods=['POST'])
