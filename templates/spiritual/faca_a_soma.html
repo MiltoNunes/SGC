@@ -52,9 +52,18 @@
                                             <input type="number" name="answer" class="form-control form-control-lg text-center border-primary border-2 fw-bold" style="font-size: 2.5rem;" placeholder="?" required>
                                             <input type="hidden" name="correct_answer" value="{{ question.sum }}">
                                         </div>
-                                        <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold rounded-pill shadow">
-                                            <i class="fas fa-check-circle me-2"></i>Verificar Minha Resposta
-                                        </button>
+                                        <div class="row g-2">
+                                            <div class="col-md-6">
+                                                <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold rounded-pill shadow">
+                                                    <i class="fas fa-check-circle me-2"></i>Verificar Resposta
+                                                </button>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <a href="{{ url_for('faca_a_soma') }}" class="btn btn-outline-secondary btn-lg w-100 py-3 fw-bold rounded-pill shadow">
+                                                    <i class="fas fa-arrow-right me-2"></i>Próxima Pergunta
+                                                </a>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

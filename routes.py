@@ -134,7 +134,41 @@ def specialty_progress_save():
     return redirect(url_for('specialty_members', specialty_id=specialty_id))
 
 @app.route('/spiritual/bible-year')
-def bible_year(): return render_template('spiritual/bible_year.html')
+def bible_year():
+    members = Member.query.filter_by(active=True).order_by(Member.name).all()
+    # Query real ranking data from SpiritualActivity
+    ranking_data = db.session.query(
+        Member.name, 
+        func.count(SpiritualActivity.id).label('days')
+    ).join(SpiritualActivity).filter(
+        SpiritualActivity.activity_name == 'Ano Bíblico',
+        SpiritualActivity.status == 'completed'
+    ).group_by(Member.name).order_by(func.count(SpiritualActivity.id).desc()).all()
+    
+    ranking = [{'name': r.name, 'days': r.days} for r in ranking_data]
+    return render_template('spiritual/bible_year.html', members=members, ranking=ranking)
+
+@app.route('/spiritual/bible-year/save', methods=['POST'])
+def bible_year_save():
+    try:
+        member_id = request.form.get('member_id')
+        reading = request.form.get('reading')
+        # Create a record in SpiritualActivity to track progress
+        new_activity = SpiritualActivity(
+            member_id=member_id,
+            activity_type='bible_year',
+            activity_name='Ano Bíblico',
+            start_date=date.today(),
+            status='completed',
+            notes=reading
+        )
+        db.session.add(new_activity)
+        db.session.commit()
+        flash(f'Leitura registrada com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao registrar leitura: {str(e)}', 'error')
+    return redirect(url_for('bible_year'))
 
 @app.route('/spiritual/contests')
 def contests():
