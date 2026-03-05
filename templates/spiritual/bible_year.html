@@ -91,7 +91,7 @@
                             <td class="ps-4 fw-bold">{{ rank.name }}</td>
                             <td class="text-center">{{ rank.days }} dias</td>
                             <td class="text-end pe-4">
-                                <button class="btn btn-sm btn-link text-primary p-0 me-2"><i class="fas fa-user-circle fa-lg"></i></button>
+                                <a href="{{ url_for('members_list') }}?search={{ rank.name }}" class="btn btn-sm btn-link text-primary p-0 me-2"><i class="fas fa-user-circle fa-lg"></i></a>
                                 <button class="btn btn-sm btn-link text-danger p-0"><i class="fas fa-trash-alt"></i></button>
                             </td>
                         </tr>

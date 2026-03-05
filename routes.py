@@ -140,14 +140,15 @@ def bible_year():
 @app.route('/spiritual/bible-year/manage')
 def bible_year_manage():
     members = Member.query.filter_by(active=True).order_by(Member.name).all()
-    # Query real ranking data from SpiritualActivity
+    # Query real ranking data from SpiritualActivity - fixing grouping by ID to avoid encoding issues on names in some SQL dialects
     ranking_data = db.session.query(
+        Member.id,
         Member.name, 
         func.count(SpiritualActivity.id).label('days')
     ).join(SpiritualActivity).filter(
         SpiritualActivity.activity_name == 'Ano Bíblico',
         SpiritualActivity.status == 'completed'
-    ).group_by(Member.name).order_by(func.count(SpiritualActivity.id).desc()).all()
+    ).group_by(Member.id, Member.name).order_by(func.count(SpiritualActivity.id).desc()).all()
     
     ranking = [{'name': r.name, 'days': r.days} for r in ranking_data]
     return render_template('spiritual/bible_year.html', members=members, ranking=ranking)
