@@ -140,16 +140,14 @@ def bible_year():
 @app.route('/spiritual/bible-year/manage')
 def bible_year_manage():
     members = Member.query.filter_by(active=True).order_by(Member.name).all()
-    # Query real ranking data from SpiritualActivity - fixing grouping by ID to avoid encoding issues on names in some SQL dialects
     ranking_data = db.session.query(
         Member.id,
-        Member.name, 
+        Member.name,
         func.count(SpiritualActivity.id).label('days')
     ).join(SpiritualActivity).filter(
-        SpiritualActivity.activity_name == 'Ano Bíblico',
+        SpiritualActivity.activity_type == 'bible_year',
         SpiritualActivity.status == 'completed'
     ).group_by(Member.id, Member.name).order_by(func.count(SpiritualActivity.id).desc()).all()
-    
     ranking = [{'name': r.name, 'days': r.days} for r in ranking_data]
     return render_template('spiritual/bible_year.html', members=members, ranking=ranking)
 
@@ -220,11 +218,35 @@ def contest_add_points(id):
     flash('Pontos adicionados!', 'success')
     return redirect(url_for('contests'))
 
+FACA_A_SOMA_QUESTIONS = [
+    {'left_icon': 'fa-water', 'left_color': 'info',    'left_text': 'Idade de Jesus ao ser batizado',          'left_val': 30,
+     'right_icon': 'fa-book', 'right_color': 'danger',  'right_text': 'Capitulos de Apocalipse',                'right_val': 22, 'sum': 52},
+    {'left_icon': 'fa-cloud-rain', 'left_color': 'primary', 'left_text': 'Dias de chuva no diluvio de Noe',    'left_val': 40,
+     'right_icon': 'fa-users', 'right_color': 'success', 'right_text': 'Apostolos de Jesus',                   'right_val': 12, 'sum': 52},
+    {'left_icon': 'fa-scroll', 'left_color': 'warning', 'left_text': 'Livros do Antigo Testamento',            'left_val': 39,
+     'right_icon': 'fa-cross', 'right_color': 'info',   'right_text': 'Livros do Novo Testamento',             'right_val': 27, 'sum': 66},
+    {'left_icon': 'fa-tablet-alt', 'left_color': 'danger','left_text': 'Mandamentos de Deus',                  'left_val': 10,
+     'right_icon': 'fa-star-of-david','right_color':'warning','right_text': 'Tribos de Israel',                'right_val': 12, 'sum': 22},
+    {'left_icon': 'fa-moon', 'left_color': 'secondary', 'left_text': 'Dias de jejum de Jesus no deserto',      'left_val': 40,
+     'right_icon': 'fa-book-open','right_color': 'success','right_text': 'Capitulos do Evangelho de Joao',     'right_val': 21, 'sum': 61},
+    {'left_icon': 'fa-bible', 'left_color': 'primary',  'left_text': 'Total de livros da Biblia',              'left_val': 66,
+     'right_icon': 'fa-users', 'right_color': 'warning', 'right_text': 'Apostolos de Jesus',                   'right_val': 12, 'sum': 78},
+    {'left_icon': 'fa-shoe-prints','left_color': 'info', 'left_text': 'Anos de Israel no deserto',             'left_val': 40,
+     'right_icon': 'fa-calendar-week','right_color':'danger','right_text': 'Dias de criacao mais descanso',    'right_val': 7,  'sum': 47},
+    {'left_icon': 'fa-heart', 'left_color': 'danger',   'left_text': 'Frutos do Espirito Santo (Gl 5)',        'left_val': 9,
+     'right_icon': 'fa-fire', 'right_color': 'warning',  'right_text': 'Dons do Espirito (1 Co 12)',           'right_val': 9,  'sum': 18},
+    {'left_icon': 'fa-fish', 'left_color': 'info',      'left_text': 'Paes no milagre da multiplicacao',       'left_val': 5,
+     'right_icon': 'fa-fish', 'right_color': 'primary',  'right_text': 'Peixes no mesmo milagre',              'right_val': 2,  'sum': 7},
+    {'left_icon': 'fa-music', 'left_color': 'success',  'left_text': 'Capitulos do livro de Salmos',           'left_val': 150,
+     'right_icon': 'fa-scroll','right_color': 'secondary','right_text': 'Livros do Antigo Testamento',         'right_val': 39, 'sum': 189},
+]
+
 @app.route('/spiritual/faca-a-soma')
 def faca_a_soma():
+    import random
     members = Member.query.filter_by(active=True).order_by(Member.name).all()
     units = Unit.query.filter_by(active=True).all()
-    q = {'left_img': '/static/img/batismo.jpg', 'left_text': 'Idade de Jesus ao ser batizado', 'right_img': '/static/img/apocalipse.jpg', 'right_text': 'Número de Capítulos de Apocalipse', 'sum': 52}
+    q = random.choice(FACA_A_SOMA_QUESTIONS)
     return render_template('spiritual/faca_a_soma.html', members=members, units=units, question=q)
 
 @app.route('/spiritual/faca-a-soma/verify', methods=['GET', 'POST'])

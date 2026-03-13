@@ -1,66 +1,75 @@
 {% extends "base.html" %}
+{% block title %}Faça a Soma - Concurso Espiritual{% endblock %}
 {% block content %}
 <div class="container py-4">
     <div class="row justify-content-center">
         <div class="col-md-10">
-            <div class="card shadow border-0 overflow-hidden">
-                <div class="card-header bg-primary text-white p-4 text-center">
-                    <h2 class="mb-0"><i class="fas fa-calculator me-2"></i>Faça a Soma</h2>
+            <div class="card shadow border-0 overflow-hidden rounded-4">
+                <div class="card-header bg-primary text-white p-3 text-center">
+                    <h3 class="mb-0"><i class="fas fa-calculator me-2"></i>Faça a Soma</h3>
                 </div>
-                <div class="card-body p-5">
+                <div class="card-body p-4">
                     <form action="{{ url_for('faca_a_soma_verify') }}" method="POST">
-                        <div class="row align-items-center text-center mb-5">
-                            <div class="col-md-5">
-                                <div class="p-3 bg-light rounded-3 shadow-sm border">
-                                    <img src="{{ question.left_img }}" class="img-fluid rounded-3 mb-3" style="max-height: 250px;">
-                                    <p class="h4 fw-bold text-primary">{{ question.left_text }}</p>
+                        <div class="row align-items-center text-center mb-4">
+                            <div class="col-5">
+                                <div class="p-3 bg-{{ question.left_color }}-subtle border border-{{ question.left_color }} rounded-3 shadow-sm h-100 d-flex flex-column align-items-center justify-content-center">
+                                    <div class="rounded-circle bg-{{ question.left_color }} text-white d-flex align-items-center justify-content-center mb-2" style="width:64px;height:64px;">
+                                        <i class="fas {{ question.left_icon }} fa-xl"></i>
+                                    </div>
+                                    <span class="badge bg-{{ question.left_color }} fs-4 fw-bold mb-2">{{ question.left_val }}</span>
+                                    <p class="small fw-semibold mb-0 text-dark">{{ question.left_text }}</p>
                                 </div>
                             </div>
-                            <div class="col-md-2">
-                                <h1 class="display-1 text-muted fw-bold">+</h1>
+                            <div class="col-2">
+                                <span class="display-4 text-muted fw-bold">+</span>
                             </div>
-                            <div class="col-md-5">
-                                <div class="p-3 bg-light rounded-3 shadow-sm border">
-                                    <img src="{{ question.right_img }}" class="img-fluid rounded-3 mb-3" style="max-height: 250px;">
-                                    <p class="h4 fw-bold text-primary">{{ question.right_text }}</p>
+                            <div class="col-5">
+                                <div class="p-3 bg-{{ question.right_color }}-subtle border border-{{ question.right_color }} rounded-3 shadow-sm h-100 d-flex flex-column align-items-center justify-content-center">
+                                    <div class="rounded-circle bg-{{ question.right_color }} text-white d-flex align-items-center justify-content-center mb-2" style="width:64px;height:64px;">
+                                        <i class="fas {{ question.right_icon }} fa-xl"></i>
+                                    </div>
+                                    <span class="badge bg-{{ question.right_color }} fs-4 fw-bold mb-2">{{ question.right_val }}</span>
+                                    <p class="small fw-semibold mb-0 text-dark">{{ question.right_text }}</p>
                                 </div>
                             </div>
                         </div>
 
                         <div class="row justify-content-center">
-                            <div class="col-md-7">
-                                <div class="card bg-white border shadow-sm rounded-4">
-                                    <div class="card-body p-4">
-                                        <div class="mb-4">
-                                            <label class="form-label fw-bold">Selecione sua Unidade</label>
-                                            <select name="unit_id" class="form-select form-select-lg border-2 shadow-sm" required>
-                                                {% for unit in units %}
-                                                <option value="{{ unit.id }}">{{ unit.name }}</option>
-                                                {% endfor %}
-                                            </select>
+                            <div class="col-md-8">
+                                <div class="card bg-light border-0 rounded-4">
+                                    <div class="card-body p-3">
+                                        <div class="row g-2 mb-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold small">Unidade</label>
+                                                <select name="unit_id" class="form-select form-select-sm border-2 shadow-sm" required>
+                                                    {% for unit in units %}
+                                                    <option value="{{ unit.id }}">{{ unit.name }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold small">Seu Nome</label>
+                                                <select name="member_id" class="form-select form-select-sm border-2 shadow-sm" required>
+                                                    {% for m in members %}
+                                                    <option value="{{ m.id }}">{{ m.name }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
                                         </div>
-                                        <div class="mb-4">
-                                            <label class="form-label fw-bold">Seu Nome</label>
-                                            <select name="member_id" class="form-select form-select-lg border-2 shadow-sm" required>
-                                                {% for m in members %}
-                                                <option value="{{ m.id }}">{{ m.name }}</option>
-                                                {% endfor %}
-                                            </select>
-                                        </div>
-                                        <div class="mb-4 text-center">
-                                            <label class="form-label h3 fw-bold text-primary">Qual o Resultado?</label>
-                                            <input type="number" name="answer" class="form-control form-control-lg text-center border-primary border-2 fw-bold" style="font-size: 2.5rem;" placeholder="?" required>
+                                        <div class="text-center mb-3">
+                                            <label class="form-label fw-bold">Qual o Resultado?</label>
+                                            <input type="number" name="answer" class="form-control text-center border-primary border-2 fw-bold" style="font-size: 1.8rem;" placeholder="?" required>
                                             <input type="hidden" name="correct_answer" value="{{ question.sum }}">
                                         </div>
                                         <div class="row g-2">
-                                            <div class="col-md-6">
-                                                <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold rounded-pill shadow">
-                                                    <i class="fas fa-check-circle me-2"></i>Verificar Resposta
+                                            <div class="col-6">
+                                                <button type="submit" class="btn btn-primary btn-sm w-100 py-2 fw-bold rounded-pill shadow-sm">
+                                                    <i class="fas fa-check-circle me-1"></i>Verificar
                                                 </button>
                                             </div>
-                                            <div class="col-md-6">
-                                                <a href="{{ url_for('faca_a_soma') }}" class="btn btn-outline-secondary btn-lg w-100 py-3 fw-bold rounded-pill shadow">
-                                                    <i class="fas fa-arrow-right me-2"></i>Próxima Pergunta
+                                            <div class="col-6">
+                                                <a href="{{ url_for('faca_a_soma') }}" class="btn btn-outline-secondary btn-sm w-100 py-2 fw-bold rounded-pill shadow-sm">
+                                                    <i class="fas fa-arrow-right me-1"></i>Proxima
                                                 </a>
                                             </div>
                                         </div>
