@@ -78,6 +78,44 @@
                     </form>
                 </div>
             </div>
+
+            <!-- Unit Scoreboard -->
+            {% if unit_scores %}
+            <div class="card shadow border-0 rounded-4 mt-4">
+                <div class="card-header bg-warning text-dark py-2 px-4 d-flex align-items-center">
+                    <i class="fas fa-trophy me-2"></i>
+                    <span class="fw-bold">Placar das Unidades</span>
+                    <span class="ms-auto small">+{{ 10 }} pontos por acerto</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <tbody>
+                                {% for s in unit_scores %}
+                                <tr>
+                                    <td class="ps-4 py-2 fw-bold">
+                                        {% if loop.index == 1 %}<i class="fas fa-trophy text-warning me-1"></i>
+                                        {% elif loop.index == 2 %}<i class="fas fa-medal text-secondary me-1"></i>
+                                        {% elif loop.index == 3 %}<i class="fas fa-medal text-danger me-1 opacity-75"></i>
+                                        {% else %}<span class="text-muted me-1">{{ loop.index }}.</span>
+                                        {% endif %}
+                                        {{ s.name }}
+                                    </td>
+                                    <td class="py-2" style="min-width:180px;">
+                                        {% set max_score = unit_scores[0].total if unit_scores[0].total > 0 else 1 %}
+                                        <div class="progress" style="height:10px;border-radius:5px;">
+                                            <div class="progress-bar bg-warning" style="width:{{ (s.total / max_score * 100)|int }}%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="pe-4 py-2 text-end fw-bold text-warning">{{ s.total }} pts</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
 </div>

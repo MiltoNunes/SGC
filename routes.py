@@ -247,30 +247,51 @@ def faca_a_soma():
     members = Member.query.filter_by(active=True).order_by(Member.name).all()
     units = Unit.query.filter_by(active=True).all()
     q = random.choice(FACA_A_SOMA_QUESTIONS)
-    return render_template('spiritual/faca_a_soma.html', members=members, units=units, question=q)
+
+    unit_scores_raw = db.session.query(
+        Unit.id,
+        Unit.name,
+        func.coalesce(func.sum(UnitMemberPerformance.participation_score), 0).label('total')
+    ).outerjoin(UnitMemberPerformance, Unit.id == UnitMemberPerformance.unit_id
+    ).filter(Unit.active == True
+    ).group_by(Unit.id, Unit.name
+    ).order_by(func.coalesce(func.sum(UnitMemberPerformance.participation_score), 0).desc()
+    ).all()
+    unit_scores = [{'name': r.name, 'total': r.total} for r in unit_scores_raw]
+
+    return render_template('spiritual/faca_a_soma.html', members=members, units=units, question=q, unit_scores=unit_scores)
+
+PONTOS_POR_ACERTO = 10
 
 @app.route('/spiritual/faca-a-soma/verify', methods=['GET', 'POST'])
 def faca_a_soma_verify():
-    if request.method == 'GET': return redirect(url_for('faca_a_soma'))
+    if request.method == 'GET':
+        return redirect(url_for('faca_a_soma'))
     try:
         answer = int(request.form.get('answer'))
         correct_answer = int(request.form.get('correct_answer'))
+        unit_id = request.form.get('unit_id')
+        member_id = request.form.get('member_id')
+
         if answer == correct_answer:
+            unit = Unit.query.get(int(unit_id)) if unit_id else None
             perf = UnitMemberPerformance(
-                unit_id=request.form.get('unit_id'), 
-                member_id=request.form.get('member_id'), 
-                evaluation_date=date.today(), 
-                memorization_score=10, 
-                notes="Acertou o Faca a Soma"
+                unit_id=int(unit_id),
+                member_id=int(member_id),
+                evaluation_date=date.today(),
+                participation_score=PONTOS_POR_ACERTO,
+                notes="Faca a Soma - acerto"
             )
             db.session.add(perf)
             db.session.commit()
-            flash('Correto! Parabéns!', 'success')
+            unit_name = unit.name if unit else 'sua unidade'
+            flash(f'Correto! +{PONTOS_POR_ACERTO} pontos para {unit_name}!', 'success')
         else:
             flash('Incorreto. Tente novamente!', 'error')
     except Exception as e:
         db.session.rollback()
-        flash(f'Erro na verificação: {str(e)}', 'error')
+        app.logger.error(f"Error in faca_a_soma_verify: {str(e)}")
+        flash('Erro na verificacao. Tente novamente.', 'error')
     return redirect(url_for('faca_a_soma'))
 
 @app.route('/ceremonies')
