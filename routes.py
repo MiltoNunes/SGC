@@ -352,7 +352,34 @@ def reports_members(): return render_template('reports/members.html')
 @app.route('/config')
 def system_config():
     configs = SystemConfig.query.all()
-    return render_template('config/list.html', configs=configs)
+    return render_template('config/settings.html', configs=configs)
+
+@app.route('/config/reset-db', methods=['POST'])
+def reset_database():
+    try:
+        from sqlalchemy import text
+        tables = [
+            'unit_member_performance', 'unit_members', 'units',
+            'ceremony_candidates', 'ceremony_programs', 'ceremonies',
+            'spiritual_activities', 'specialty_progress', 'specialties',
+            'specialty_categories', 'class_progress', 'progressive_classes',
+            'transactions', 'financial_categories',
+            'member_bible_progress', 'bible_reading_plans',
+            'user_permissions', 'users',
+            'club_info', 'system_config', 'members'
+        ]
+        for table in tables:
+            try:
+                db.session.execute(text(f'DELETE FROM {table}'))
+            except Exception:
+                db.session.rollback()
+        db.session.commit()
+        flash('Todos os dados foram apagados com sucesso.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        app.logger.error(f"Error resetting DB: {str(e)}")
+        flash('Erro ao resetar o banco de dados.', 'error')
+    return redirect(url_for('system_config'))
 
 @app.route('/config/users')
 def users_list():
